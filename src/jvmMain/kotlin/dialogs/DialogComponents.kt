@@ -82,7 +82,7 @@ fun DialogLayout(
         ) {
             Column(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
                 content = content,
             )
             Row(

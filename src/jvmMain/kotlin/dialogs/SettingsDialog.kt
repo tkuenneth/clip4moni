@@ -27,9 +27,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -79,13 +80,15 @@ private fun SettingsContent(
             ConfirmButton(Res.string.save, onClick = onSave, enabled = uiState.canSave)
         },
     ) {
-        OutlinedTextField(
+        TextField(
             state = snippetsDirectory,
             modifier = Modifier.fillMaxWidth(),
             label = { Text(directoryLabel) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             onKeyboardAction = { if (uiState.canSave) onSave() },
             lineLimits = TextFieldLineLimits.SingleLine,
+            shape = TextFieldDefaults.roundedShape,
+            colors = TextFieldDefaults.tonalColors(),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = { onChooseDirectory(directoryLabel) }, shapes = ButtonDefaults.shapes()) {

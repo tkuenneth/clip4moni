@@ -58,12 +58,15 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -427,6 +430,19 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
         }
     }
 
+    test("the text of a license is closed with the same button as the list") {
+        val close = getString(Res.string.close)
+        runComposeUiTest {
+            show { LicensesDialog(onClose = {}) }
+            waitUntilAtLeastOneExists(hasText("AboutLibraries", substring = true), timeoutMillis = 10_000)
+            onAllNodesWithText("AboutLibraries", substring = true).onFirst().performClick()
+
+            onNode(hasText(close) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+
+            onNode(isDialog()).assertDoesNotExist()
+        }
+    }
+
     test("cancelling an entry closes the dialog and saves nothing") {
         val texts = texts(Res.string.contents, Res.string.cancel)
         val repository = FakeSnippetRepository(first to "a")
@@ -613,7 +629,7 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
             onNodeWithText(MAIL_ADDRESS).performScrollTo().performFirstLinkClick()
             onNodeWithText("$license for more", substring = true).performScrollTo().performFirstLinkClick()
 
-            button(licenses).performClick()
+            button(licenses).performScrollTo().performClick()
 
             assertEquals(listOf(SOURCE_CODE_URL, "mailto:$MAIL_ADDRESS", LICENSE_URL, "licenses"), opened)
         }

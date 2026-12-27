@@ -35,9 +35,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,14 +71,7 @@ const val LICENSE_URL = "https://www.gnu.org/licenses/old-licenses/gpl-2.0-stand
 @Composable
 fun AboutDialog(uiState: AboutUiState, onShowLicenses: () -> Unit, onClose: () -> Unit) {
     val systemInfo = uiState.systemInfo
-    DialogLayout(
-        buttons = {
-            TextButton(onClick = onShowLicenses, shapes = ButtonDefaults.shapes()) {
-                Text(stringResource(Res.string.open_source_licenses))
-            }
-            DismissButton(Res.string.close, onClick = onClose)
-        },
-    ) {
+    DialogLayout(buttons = { DismissButton(Res.string.close, onClick = onClose) }) {
         val scrollState = rememberScrollState()
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             Column(
@@ -114,6 +107,9 @@ fun AboutDialog(uiState: AboutUiState, onShowLicenses: () -> Unit, onClose: () -
                 Column {
                     Text(linkTo(SOURCE_CODE_URL, SOURCE_CODE_URL, SOURCE_CODE_URL))
                     Text(linkTo(MAIL_ADDRESS, MAIL_ADDRESS, "mailto:$MAIL_ADDRESS"))
+                }
+                FilledTonalButton(onClick = onShowLicenses, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.open_source_licenses))
                 }
                 Text(stringResource(Res.string.about_license))
                 Text(

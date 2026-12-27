@@ -29,6 +29,7 @@ import com.mikepenz.aboutlibraries.ui.compose.produceLibraries
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryDetailMode
 import com.thomaskuenneth.clip4moni.generated.resources.Res
 import com.thomaskuenneth.clip4moni.generated.resources.close
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun LicensesDialog(onClose: () -> Unit) {
@@ -38,6 +39,7 @@ fun LicensesDialog(onClose: () -> Unit) {
             libraries = libraries,
             modifier = Modifier.weight(1f).fillMaxWidth(),
             detailMode = LibraryDetailMode.Dialog,
+            licenseDialogConfirmText = stringResource(Res.string.close),
         )
     }
 }

@@ -33,8 +33,9 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -134,7 +135,7 @@ private fun ReplaceField(
     errorText: StringResource?,
     onDone: () -> Unit,
 ) {
-    OutlinedTextField(
+    TextField(
         state = state,
         modifier = Modifier.fillMaxWidth(),
         label = { Text(stringResource(label)) },
@@ -143,6 +144,8 @@ private fun ReplaceField(
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         onKeyboardAction = { onDone() },
         lineLimits = TextFieldLineLimits.SingleLine,
+        shape = TextFieldDefaults.roundedShape,
+        colors = TextFieldDefaults.tonalColors(),
     )
 }
 

@@ -35,8 +35,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -87,13 +88,15 @@ private fun EntryContent(
             ConfirmButton(Res.string.save, onClick = onSave, enabled = canSave)
         },
     ) {
-        OutlinedTextField(
+        TextField(
             state = description,
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(Res.string.description)) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             onKeyboardAction = { if (canSave) onSave() },
             lineLimits = TextFieldLineLimits.SingleLine,
+            shape = TextFieldDefaults.roundedShape,
+            colors = TextFieldDefaults.tonalColors(),
         )
         ContentsField(contents = contents, enabled = !uiState.isLoading, onPlugin = onPlugin)
         if (uiState.saveFailed) {
@@ -109,12 +112,14 @@ private fun ColumnScope.ContentsField(contents: TextFieldState, enabled: Boolean
         items = { PluginManager.getPlugins().map { name -> ContextMenuItem(name) { onPlugin(name) } } },
     ) {
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            OutlinedTextField(
+            TextField(
                 state = contents,
                 modifier = Modifier.fillMaxSize(),
                 enabled = enabled,
                 label = { Text(stringResource(Res.string.contents)) },
                 scrollState = scrollState,
+                shape = TextFieldDefaults.roundedShape,
+                colors = TextFieldDefaults.tonalColors(),
             )
             VerticalScrollbar(
                 adapter = rememberScrollbarAdapter(scrollState),
