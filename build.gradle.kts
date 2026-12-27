@@ -21,23 +21,15 @@ version = properties.getProperty("VERSION")
 repositories {
     google()
     mavenCentral()
-    maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
 }
 
 kotlin {
-    jvm {
-        compilations.all {
-            kotlinOptions.jvmTarget = "17"
-        }
-        withJava()
-    }
+    jvmToolchain(21)
+    jvm()
     sourceSets {
-        val jvmMain by getting {
-            dependencies {
-                implementation(compose.desktop.currentOs)
-            }
+        jvmMain.dependencies {
+            implementation("org.jetbrains.compose.ui:ui:${property("compose.version")}")
         }
-        val jvmTest by getting
     }
 }
 
@@ -61,12 +53,12 @@ compose.desktop {
             macOS {
                 bundleID = "com.thomaskuenneth.clip4moni"
                 signing {
-                    sign.set(true)
-                    identity.set("Thomas Kuenneth")
-                }
-                notarization {
-                    appleID.set("thomas.kuenneth@icloud.com")
-                    password.set("@keychain:NOTARIZATION_PASSWORD")
+                    sign.set(
+                        providers.environmentVariable("CI")
+                            .map { it == "true" }
+                            .orElse(false)
+                    )
+                    identity.set("Developer ID Application: Thomas Kuenneth (5DM49G5542)")
                 }
                 infoPlist {
                     extraKeysRawXml = macExtraPlistKeys
