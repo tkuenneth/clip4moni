@@ -334,6 +334,30 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
         }
     }
 
+    test("the settings can be saved only while the snippets folder is readable") {
+        val texts = texts(Res.string.snippets_directory, Res.string.ok, Res.string.choose)
+        val stored = Settings("/gone", bringToFront = true)
+        val settings = FakeSettingsRepository(stored).apply { unreadableDirectories = setOf("/gone", "") }
+        runComposeUiTest {
+            val viewModel =
+                SettingsViewModel(settings, FakeSnippetRepository(), FakeDirectoryChooser("/chosen"), isMac = true)
+            show { SettingsDialog(viewModel, onClose = {}) }
+            button(texts[1]).assertIsNotEnabled()
+
+            field(texts[0]).performTextReplacement("/snippets")
+            button(texts[1]).assertIsEnabled()
+
+            field(texts[0]).performTextReplacement("")
+            button(texts[1]).assertIsNotEnabled()
+            field(texts[0]).performKeyInput { pressKey(Key.Enter) }
+            waitForIdle()
+            assertEquals(stored, settings.settings.value)
+
+            button(texts[2]).performClick()
+            button(texts[1]).assertIsEnabled()
+        }
+    }
+
     test("the setting for the Mac is not shown elsewhere and keeps its value") {
         val texts = texts(Res.string.bring_to_front, Res.string.snippets_directory)
         val settings = FakeSettingsRepository(Settings("/snippets", bringToFront = true))

@@ -22,21 +22,27 @@ package com.thomaskuenneth.clip4moni.dialogs
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.thomaskuenneth.clip4moni.data.DirectoryChooser
 import com.thomaskuenneth.clip4moni.data.Settings
 import com.thomaskuenneth.clip4moni.data.SettingsRepository
 import com.thomaskuenneth.clip4moni.data.SnippetRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class SettingsUiState(
     val bringToFront: Boolean,
     val isBringToFrontAvailable: Boolean,
+    val canSave: Boolean = false,
     val isSaved: Boolean = false,
 )
 
@@ -55,7 +61,15 @@ class SettingsViewModel(
             isBringToFrontAvailable = isMac,
         )
     )
-    val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val uiState: StateFlow<SettingsUiState> = combine(
+        _uiState,
+        snapshotFlow { snippetsDirectory.text.toString() }.mapLatest(settingsRepository::isReadableDirectory),
+    ) { uiState, isReadable -> uiState.copy(canSave = isReadable) }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+        initialValue = _uiState.value,
+    )
 
     fun chooseDirectory(title: String) {
         viewModelScope.launch {
@@ -83,5 +97,9 @@ class SettingsViewModel(
             snippetRepository.reload()
             _uiState.update { it.copy(isSaved = true) }
         }
+    }
+
+    private companion object {
+        const val STOP_TIMEOUT_MILLIS = 5_000L
     }
 }

@@ -235,6 +235,7 @@ val DialogViewModelTests by testSuite(
             val snippets = FakeSnippetRepository()
             val chooser = FakeDirectoryChooser("/other")
             val viewModel = SettingsViewModel(settings, snippets, chooser, isMac = true)
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
 
             viewModel.chooseDirectory("title")
             advanceUntilIdle()

@@ -21,7 +21,12 @@
 package com.thomaskuenneth.clip4moni.data
 
 import de.infix.testBalloon.framework.core.testSuite
+import java.io.File
+import java.nio.file.Files
 import kotlin.test.assertEquals
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
 
 private const val DEFAULT_DIRECTORY = "/default"
 
@@ -49,7 +54,24 @@ val SettingsRepositoryTests by testSuite {
         assertEquals(settings, repository.settings.value)
         assertEquals(settings, repository(preferences).settings.value)
     }
+
+    test("only an existing folder that can be read is a readable directory") {
+        val directory = Files.createTempDirectory("clip4moni").toFile()
+        try {
+            val file = File(directory, "file").apply { writeText("text") }
+            val locked = File(directory, "locked").apply { mkdir() }
+            check(locked.setReadable(false) && !locked.canRead())
+            val paths = listOf(directory.path, "", " ", File(directory, "missing").path, file.path, locked.path)
+
+            runTest {
+                val repository = repository(InMemoryPreferences(), StandardTestDispatcher(testScheduler))
+                assertEquals(listOf(directory.path), paths.filter { repository.isReadableDirectory(it) })
+            }
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
 }
 
-private fun repository(preferences: InMemoryPreferences) =
-    PreferencesSettingsRepository(preferences, DEFAULT_DIRECTORY)
+private fun repository(preferences: InMemoryPreferences, ioDispatcher: CoroutineDispatcher = StandardTestDispatcher()) =
+    PreferencesSettingsRepository(preferences, DEFAULT_DIRECTORY, ioDispatcher)

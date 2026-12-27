@@ -77,9 +77,12 @@ internal class FakeClipboardRepository(var text: String = "") : ClipboardReposit
 
 internal class FakeSettingsRepository(initial: Settings) : SettingsRepository {
     override val settings = MutableStateFlow(initial)
+    var unreadableDirectories = emptySet<String>()
     override fun save(settings: Settings) {
         this.settings.value = settings
     }
+
+    override suspend fun isReadableDirectory(path: String) = path !in unreadableDirectories
 }
 
 internal class FakeDirectoryChooser(private val chosen: String?) : DirectoryChooser {

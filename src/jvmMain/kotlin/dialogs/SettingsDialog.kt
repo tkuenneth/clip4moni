@@ -74,7 +74,7 @@ private fun SettingsContent(
     DialogLayout(
         buttons = {
             CancelButton(onClick = onCancel)
-            OkButton(onClick = onSave)
+            OkButton(onClick = onSave, enabled = uiState.canSave)
         },
     ) {
         OutlinedTextField(
@@ -82,7 +82,7 @@ private fun SettingsContent(
             modifier = Modifier.fillMaxWidth(),
             label = { Text(directoryLabel) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            onKeyboardAction = { onSave() },
+            onKeyboardAction = { if (uiState.canSave) onSave() },
             lineLimits = TextFieldLineLimits.SingleLine,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -107,7 +107,7 @@ private fun SettingsContent(
 @Composable
 internal fun SettingsPreview() = Clip4MoniTheme(isDark = false) {
     SettingsContent(
-        uiState = SettingsUiState(bringToFront = true, isBringToFrontAvailable = true),
+        uiState = SettingsUiState(bringToFront = true, isBringToFrontAvailable = true, canSave = true),
         snippetsDirectory = TextFieldState("/Users/moni/Documents/Clip4Moni"),
     )
 }

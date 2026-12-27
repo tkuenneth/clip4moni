@@ -54,7 +54,7 @@ private val LOGGER = Logger.getLogger("com.thomaskuenneth.clip4moni.AppModule")
 val appModule = module {
     single<Preferences> { Preferences.userRoot().node(PREFERENCES_NODE) }
     single<SettingsRepository> {
-        PreferencesSettingsRepository(get(), File(Helper.getLibraryDir(), Helper.PROGNAME).path)
+        PreferencesSettingsRepository(get(), File(Helper.getLibraryDir(), Helper.PROGNAME).path, Dispatchers.IO)
     }
     single<SnippetRepository> {
         val settingsRepository = get<SettingsRepository>()
