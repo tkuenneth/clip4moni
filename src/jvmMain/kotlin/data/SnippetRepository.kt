@@ -47,7 +47,7 @@ interface SnippetRepository {
     suspend fun readContents(snippet: Snippet): String
     suspend fun save(snippet: Snippet, contents: String): Boolean
     suspend fun delete(snippet: Snippet)
-    suspend fun move(snippet: Snippet, offset: Int)
+    suspend fun move(snippet: Snippet, toIndex: Int)
     suspend fun repair()
     suspend fun watch()
 }
@@ -85,11 +85,10 @@ class FileSnippetRepository(
         }
     }
 
-    override suspend fun move(snippet: Snippet, offset: Int) = exclusively {
+    override suspend fun move(snippet: Snippet, toIndex: Int) = exclusively {
         val index = indexOf(snippet)
-        val target = index + offset
-        if (index >= 0 && target in _snippets.value.indices) {
-            update { add(target, removeAt(index)) }
+        if (index >= 0 && index != toIndex && toIndex in _snippets.value.indices) {
+            update { add(toIndex, removeAt(index)) }
         }
     }
 

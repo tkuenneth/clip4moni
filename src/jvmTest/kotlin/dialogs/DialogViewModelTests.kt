@@ -56,8 +56,6 @@ val DialogViewModelTests by testSuite(
             val viewModel = snippetList(FakeSnippetRepository(first to "a", second to "b"))
 
             assertEquals(first, viewModel.uiState.value.selected)
-            assertFalse(viewModel.uiState.value.canMoveUp)
-            assertTrue(viewModel.uiState.value.canMoveDown)
         }
     }
 
@@ -65,16 +63,10 @@ val DialogViewModelTests by testSuite(
         viewModelTest {
             val viewModel = snippetList(FakeSnippetRepository(first to "a", second to "b"))
 
-            viewModel.moveDown(first)
+            viewModel.move(first, toIndex = 1)
             advanceUntilIdle()
 
             assertEquals(SnippetListUiState(listOf(second, first), selectedIndex = 1), viewModel.uiState.value)
-            assertTrue(viewModel.uiState.value.canMoveUp)
-            assertFalse(viewModel.uiState.value.canMoveDown)
-
-            viewModel.moveUp(first)
-            advanceUntilIdle()
-            assertEquals(listOf(first, second), viewModel.uiState.value.snippets)
         }
     }
 
@@ -100,8 +92,6 @@ val DialogViewModelTests by testSuite(
 
             assertEquals(listOf(second), viewModel.uiState.value.snippets)
             assertNull(viewModel.uiState.value.selected)
-            assertFalse(viewModel.uiState.value.canMoveUp)
-            assertFalse(viewModel.uiState.value.canMoveDown)
         }
     }
 

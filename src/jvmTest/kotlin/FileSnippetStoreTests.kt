@@ -55,6 +55,14 @@ val FileSnippetStoreTests by testSuite {
         }
     }
 
+    test("a second line for the same file is left out") {
+        withListFile { file ->
+            file.writeText("5|Hello|1\n5|Again|1\n7|Address|2")
+
+            assertEquals(listOf(Snippet("Hello", "1"), Snippet("Address", "2")), FileSnippetStore { file }.load())
+        }
+    }
+
     test("a list with Windows line ends is read") {
         withListFile { file ->
             file.writeText("5|Hello|1\r\n7|Address|2\r\n")

@@ -33,35 +33,48 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
@@ -97,6 +110,7 @@ import com.thomaskuenneth.clip4moni.generated.resources.snippets_directory
 import de.infix.testBalloon.framework.core.TestCompartment
 import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.awaitCancellation
 import org.jetbrains.compose.resources.StringResource
@@ -104,27 +118,148 @@ import org.jetbrains.compose.resources.getString
 
 private val first = Snippet("First", "1")
 private val second = Snippet("Second", "2")
+private val third = Snippet("Third", "3")
 
 @OptIn(ExperimentalTestApi::class)
 val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
-    test("the list offers only what fits the selected snippet") {
-        val texts = texts(Res.string.move_up, Res.string.move_down)
+    test("a click selects a snippet") {
         runComposeUiTest {
             show { SnippetListDialog(listViewModel(), onClose = {}) }
             onNodeWithText(first.title).assertIsSelected()
-            button(texts[0]).assertIsNotEnabled()
-            button(texts[1]).assertIsEnabled()
 
             onNodeWithText(second.title).performClick()
 
             onNodeWithText(second.title).assertIsSelected()
-            button(texts[0]).assertIsEnabled()
-            button(texts[1]).assertIsNotEnabled()
+        }
+    }
+
+    test("dragging a snippet by its handle moves it, and the order is saved when it is dropped") {
+        val repository = FakeSnippetRepository(first to "a", second to "b", third to "c")
+        runComposeUiTest {
+            show { SnippetListDialog(SnippetListViewModel(repository, FakeClipboardRepository()), onClose = {}) }
+
+            grab(first)
+            dragBy(rows = 2)
+            assertEquals(listOf(second, third, first), displayed(first, second, third))
+            assertEquals(0, repository.moves)
+            onNodeWithText(first.title).assertIsSelected()
+            drop()
+            waitUntil { repository.snippets.value == listOf(second, third, first) }
+            onNodeWithText(first.title).assertIsSelected()
+
+            grab(first)
+            dragBy(rows = -1)
+            drop()
+            waitUntil { repository.snippets.value == listOf(second, first, third) }
+            assertEquals(listOf(second, first, third), displayed(first, second, third))
+            assertEquals(2, repository.moves)
+        }
+    }
+
+    test("the keyboard goes from snippet to snippet and skips the handles") {
+        runComposeUiTest(config = ComposeUiTestConfig(inputMode = InputMode.Keyboard)) {
+            show { SnippetListDialog(listViewModel(), onClose = {}) }
+            onNodeWithText(first.title).requestFocus()
+
+            onNodeWithText(first.title).performKeyInput { pressKey(Key.Tab) }
+
+            onNodeWithText(second.title).assertIsFocused()
+        }
+    }
+
+    test("a renamed snippet can still be dragged") {
+        val repository = FakeSnippetRepository(first to "a", second to "b")
+        runComposeUiTest {
+            show { SnippetListDialog(SnippetListViewModel(repository, FakeClipboardRepository()), onClose = {}) }
+            val renamed = second.copy(title = "Renamed")
+            repository.snippets.value = listOf(first, renamed)
+            waitUntil { onAllNodesWithText(renamed.title).fetchSemanticsNodes().isNotEmpty() }
+
+            grab(renamed)
+            dragBy(rows = -1)
+            drop()
+
+            waitUntil { repository.snippets.value == listOf(renamed, first) }
+        }
+    }
+
+    test("a snippet flung and dropped at once is saved where it is shown") {
+        val repository = FakeSnippetRepository(first to "a", second to "b", third to "c")
+        runComposeUiTest {
+            show { SnippetListDialog(SnippetListViewModel(repository, FakeClipboardRepository()), onClose = {}) }
+            val rowHeight = onNodeWithText(first.title).fetchSemanticsNode().size.height.toFloat()
+
+            grab(first)
+            onRoot().performMouseInput {
+                repeat(FLING_STEPS) { moveBy(Offset(0f, rowHeight * 2 / FLING_STEPS)) }
+                release()
+            }
+            waitUntil { repository.snippets.value != listOf(first, second, third) }
+            waitForIdle()
+
+            assertEquals(displayed(first, second, third), repository.snippets.value)
+        }
+    }
+
+    test("the other snippets glide to their new places") {
+        runComposeUiTest {
+            show { SnippetListDialog(listViewModel(), onClose = {}) }
+            val start = topOf(second)
+            val end = topOf(first)
+            grab(first)
+            mainClock.autoAdvance = false
+
+            dragBy(rows = 1)
+            val tops = List(FRAMES) {
+                mainClock.advanceTimeByFrame()
+                topOf(second)
+            }
+
+            assertTrue(tops.any { it > end && it < start }, "$start to $end: $tops")
+            mainClock.autoAdvance = true
+            waitForIdle()
+            assertEquals(end, topOf(second))
+        }
+    }
+
+    test("a dragged snippet has the colour Material gives it") {
+        var dragged = Color.Unspecified
+        runComposeUiTest {
+            show {
+                dragged = MaterialTheme.colorScheme.tertiaryContainer
+                SnippetListDialog(listViewModel(), onClose = {})
+            }
+            fun colors() = onNodeWithText(first.title).captureToImage().toPixelMap().buffer.toSet()
+            assertFalse(dragged.toArgb() in colors())
+
+            grab(first)
+            dragBy(rows = 1)
+
+            assertTrue(dragged.toArgb() in colors())
+        }
+    }
+
+    test("a screen reader can move a snippet as far as the list allows") {
+        val texts = texts(Res.string.move_up, Res.string.move_down)
+        val repository = FakeSnippetRepository(first to "a", second to "b", third to "c")
+        runComposeUiTest {
+            show { SnippetListDialog(SnippetListViewModel(repository, FakeClipboardRepository()), onClose = {}) }
+            assertEquals(listOf(texts[1]), moveActions(first).map { it.label })
+            assertEquals(texts, moveActions(second).map { it.label })
+            assertEquals(listOf(texts[0]), moveActions(third).map { it.label })
+
+            onNodeWithText(first.title).performCustomAccessibilityActionWithLabel(texts[1])
+            waitUntil { displayed(first, second, third) == listOf(second, first, third) }
+            assertEquals(listOf(second, first, third), repository.snippets.value)
+
+            onNodeWithText(first.title).performCustomAccessibilityActionWithLabel(texts[0])
+            waitUntil { displayed(first, second, third) == listOf(first, second, third) }
+            assertEquals(listOf(first, second, third), repository.snippets.value)
         }
     }
 
     test("every button of the list acts on the selected snippet") {
-        val texts = texts(Res.string.move_up, Res.string.move_down, Res.string.edit, Res.string.copy, Res.string.delete)
+        val texts = texts(Res.string.edit, Res.string.copy, Res.string.delete)
         val close = getString(Res.string.ok)
         val repository = FakeSnippetRepository(first to "a", second to "b")
         val clipboard = FakeClipboardRepository()
@@ -133,19 +268,13 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
             val viewModel = SnippetListViewModel(repository, clipboard)
             show { SnippetListDialog(viewModel, onClose = { done += "closed" }) }
 
-            button(texts[1]).performClick()
-            waitForIdle()
-            assertEquals(listOf(second, first), repository.snippets.value)
             button(texts[0]).performClick()
             waitForIdle()
-            assertEquals(listOf(first, second), repository.snippets.value)
-            button(texts[2]).performClick()
-            waitForIdle()
             assertEquals(first, viewModel.uiState.value.editedSnippet)
-            button(texts[3]).performClick()
+            button(texts[1]).performClick()
             waitForIdle()
             assertEquals("a", clipboard.text)
-            button(texts[4]).performClick()
+            button(texts[2]).performClick()
             waitForIdle()
             assertEquals(listOf(second), repository.snippets.value)
             texts.forEach { button(it).assertIsNotEnabled() }
@@ -467,6 +596,9 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
 }
 
 private val TitleBarHeight = 40.dp
+private const val FRAMES = 10
+private const val DRAG_STEPS = 8
+private const val FLING_STEPS = 3
 
 private fun listViewModel() =
     SnippetListViewModel(FakeSnippetRepository(first to "a", second to "b"), FakeClipboardRepository())
@@ -488,3 +620,36 @@ private fun ComposeUiTest.button(label: String) = onNode(hasText(label) and hasC
 
 @OptIn(ExperimentalTestApi::class)
 private fun ComposeUiTest.field(label: String) = onNode(hasText(label) and hasSetTextAction())
+
+@OptIn(ExperimentalTestApi::class)
+private fun ComposeUiTest.topOf(snippet: Snippet) = onNodeWithText(snippet.title).getUnclippedBoundsInRoot().top
+
+@OptIn(ExperimentalTestApi::class)
+private fun ComposeUiTest.displayed(vararg snippets: Snippet) = snippets.sortedBy { topOf(it) }
+
+@OptIn(ExperimentalTestApi::class)
+private fun ComposeUiTest.moveActions(snippet: Snippet) =
+    onNodeWithText(snippet.title).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+
+@OptIn(ExperimentalTestApi::class)
+private fun ComposeUiTest.grab(snippet: Snippet) {
+    val row = onNodeWithText(snippet.title).fetchSemanticsNode().boundsInRoot
+    val handle = onAllNodesWithTag(DRAG_HANDLE_TAG, useUnmergedTree = true).fetchSemanticsNodes()
+        .single { it.boundsInRoot.center.y in row.top..row.bottom }
+    onRoot().performMouseInput {
+        moveTo(handle.boundsInRoot.center)
+        press()
+    }
+}
+
+@OptIn(ExperimentalTestApi::class)
+private fun ComposeUiTest.dragBy(rows: Int) {
+    val rowHeight = onNodeWithText(first.title).fetchSemanticsNode().size.height.toFloat()
+    onRoot().performMouseInput { repeat(DRAG_STEPS) { moveBy(Offset(0f, rowHeight * rows / DRAG_STEPS)) } }
+}
+
+@OptIn(ExperimentalTestApi::class)
+private fun ComposeUiTest.drop() {
+    onRoot().performMouseInput { release() }
+    waitForIdle()
+}

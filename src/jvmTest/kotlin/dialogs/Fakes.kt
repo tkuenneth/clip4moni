@@ -37,6 +37,7 @@ internal class FakeSnippetRepository(vararg initial: Pair<Snippet, String>) : Sn
     var reloads = 0
     var repairs = 0
     var watches = 0
+    var moves = 0
 
     override suspend fun reload() {
         reloads++
@@ -54,8 +55,9 @@ internal class FakeSnippetRepository(vararg initial: Pair<Snippet, String>) : Sn
 
     override suspend fun delete(snippet: Snippet) = snippets.update { it - snippet }
 
-    override suspend fun move(snippet: Snippet, offset: Int) = snippets.update { list ->
-        (list - snippet).toMutableList().apply { add(list.indexOf(snippet) + offset, snippet) }
+    override suspend fun move(snippet: Snippet, toIndex: Int) {
+        moves++
+        snippets.update { list -> (list - snippet).toMutableList().apply { add(toIndex, snippet) } }
     }
 
     override suspend fun repair() {

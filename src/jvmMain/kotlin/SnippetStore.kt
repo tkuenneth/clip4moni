@@ -29,6 +29,7 @@ class FileSnippetStore(private val listFile: () -> File) {
     fun load(): List<Snippet> = FileHelper.loadFile(listFile())
         .split("\n")
         .mapNotNull { line -> parseSnippet(line.trim { it <= ' ' }) }
+        .distinctBy(Snippet::fileName)
 
     fun save(snippets: List<Snippet>) {
         FileHelper.saveFile(listFile(), snippets.joinToString("\n") { "${it.title.length}|${it.title}|${it.fileName}" })

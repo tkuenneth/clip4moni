@@ -38,8 +38,6 @@ data class SnippetListUiState(
     val editedSnippet: Snippet? = null,
 ) {
     val selected: Snippet? get() = snippets.getOrNull(selectedIndex)
-    val canMoveUp: Boolean get() = selectedIndex > 0
-    val canMoveDown: Boolean get() = selected != null && selectedIndex < snippets.lastIndex
 }
 
 class SnippetListViewModel(
@@ -64,9 +62,9 @@ class SnippetListViewModel(
         selectedFileName.value = snippet.fileName
     }
 
-    fun moveUp(snippet: Snippet) = move(snippet, offset = -1)
-
-    fun moveDown(snippet: Snippet) = move(snippet, offset = 1)
+    fun move(snippet: Snippet, toIndex: Int) {
+        viewModelScope.launch { snippetRepository.move(snippet, toIndex) }
+    }
 
     fun edit(snippet: Snippet) {
         editedSnippet.value = snippet
@@ -82,10 +80,6 @@ class SnippetListViewModel(
 
     fun copy(snippet: Snippet) {
         viewModelScope.launch { clipboardRepository.write(snippetRepository.readContents(snippet)) }
-    }
-
-    private fun move(snippet: Snippet, offset: Int) {
-        viewModelScope.launch { snippetRepository.move(snippet, offset) }
     }
 
     private companion object {

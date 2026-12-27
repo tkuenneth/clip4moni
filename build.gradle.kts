@@ -44,6 +44,7 @@ kotlin {
             implementation("io.insert-koin:koin-compose-viewmodel:${property("koin.version")}")
             implementation("io.github.vinceglb:filekit-dialogs:${property("filekit.version")}")
             implementation("com.mikepenz:aboutlibraries-compose-m3:${property("aboutlibraries.version")}")
+            implementation("sh.calvin.reorderable:reorderable:${property("reorderable.version")}")
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:${property("coroutines.version")}")
         }
         jvmTest.dependencies {

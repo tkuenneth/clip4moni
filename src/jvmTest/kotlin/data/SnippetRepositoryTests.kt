@@ -103,22 +103,35 @@ val SnippetRepositoryTests by testSuite {
             assertTrue(File(directory, "other").createNewFile())
 
             repository.delete(Snippet("Other", "other"))
-            repository.move(Snippet("Other", "other"), offset = 1)
+            repository.move(Snippet("Other", "other"), toIndex = 1)
 
             assertEquals(listOf(first, second), repository.snippets.value)
             assertTrue(File(directory, "other").exists())
         }
     }
 
-    test("moving swaps neighbours and stops at both ends") {
+    test("a snippet moves to any place in the list, and nowhere else") {
         snippetTest(first, second, third) { directory, repository ->
-            repository.move(first, offset = 1)
-            assertEquals(listOf(second, first, third), repository.snippets.value)
-            assertEquals(listOf(second, first, third), directory.storedList())
+            repository.move(first, toIndex = 2)
+            assertEquals(listOf(second, third, first), repository.snippets.value)
+            assertEquals(listOf(second, third, first), directory.storedList())
 
-            repository.move(second, offset = -1)
-            repository.move(third, offset = 1)
-            assertEquals(listOf(second, first, third), repository.snippets.value)
+            repository.move(first, toIndex = 0)
+            assertEquals(listOf(first, second, third), repository.snippets.value)
+
+            repository.move(first, toIndex = -1)
+            repository.move(first, toIndex = 3)
+            assertEquals(listOf(first, second, third), repository.snippets.value)
+        }
+    }
+
+    test("a snippet dropped where it was does not write the list") {
+        snippetTest(first, second) { directory, repository ->
+            assertTrue(File(directory, Helper.LISTNAME).delete())
+
+            repository.move(second, toIndex = 1)
+
+            assertFalse(File(directory, Helper.LISTNAME).exists())
         }
     }
 

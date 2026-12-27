@@ -1792,6 +1792,78 @@
             ]
         },
         {
+            "uniqueId": "org.jetbrains.kotlin:kotlin-stdlib-common",
+            "artifactVersion": "2.5.0",
+            "name": "Kotlin Stdlib Common",
+            "description": "Kotlin Common Standard Library (legacy, use kotlin-stdlib instead)",
+            "website": "https://kotlinlang.org/",
+            "developers": [
+                {
+                    "name": "Kotlin Team",
+                    "organisationUrl": "https://www.jetbrains.com"
+                }
+            ],
+            "scm": {
+                "connection": "scm:git:https://github.com/JetBrains/kotlin.git",
+                "developerConnection": "scm:git:https://github.com/JetBrains/kotlin.git",
+                "url": "https://github.com/JetBrains/kotlin"
+            },
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "org.jetbrains.kotlin:kotlin-stdlib-jdk7",
+            "artifactVersion": "1.9.0",
+            "name": "Kotlin Stdlib Jdk7",
+            "description": "Kotlin Standard Library JDK 7 extension",
+            "website": "https://kotlinlang.org/",
+            "developers": [
+                {
+                    "name": "Kotlin Team",
+                    "organisationUrl": "https://www.jetbrains.com"
+                }
+            ],
+            "scm": {
+                "connection": "scm:git:https://github.com/JetBrains/kotlin.git",
+                "developerConnection": "scm:git:https://github.com/JetBrains/kotlin.git",
+                "url": "https://github.com/JetBrains/kotlin"
+            },
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "org.jetbrains.kotlin:kotlin-stdlib-jdk8",
+            "artifactVersion": "1.9.0",
+            "name": "Kotlin Stdlib Jdk8",
+            "description": "Kotlin Standard Library JDK 8 extension",
+            "website": "https://kotlinlang.org/",
+            "developers": [
+                {
+                    "name": "Kotlin Team",
+                    "organisationUrl": "https://www.jetbrains.com"
+                }
+            ],
+            "scm": {
+                "connection": "scm:git:https://github.com/JetBrains/kotlin.git",
+                "developerConnection": "scm:git:https://github.com/JetBrains/kotlin.git",
+                "url": "https://github.com/JetBrains/kotlin"
+            },
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
             "uniqueId": "org.jetbrains.kotlinx:atomicfu",
             "artifactVersion": "0.28.0",
             "name": "atomicfu",
@@ -2216,6 +2288,29 @@
             ],
             "licenses": [
                 "threetenbp"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "sh.calvin.reorderable:reorderable",
+            "artifactVersion": "3.1.0",
+            "name": "Reorderable",
+            "description": "A library for reordering items in lazy lists and grids in Compose",
+            "website": "https://github.com/Calvin-LL/Reorderable",
+            "developers": [
+                {
+                    "name": "Calvin Liang"
+                }
+            ],
+            "scm": {
+                "connection": "scm:git:git://github.com/Calvin-LL/Reorderable.git",
+                "developerConnection": "scm:git:ssh://github.com/Calvin-LL/Reorderable.git",
+                "url": "https://github.com/Calvin-LL/Reorderable"
+            },
+            "licenses": [
+                "Apache-2.0"
             ],
             "funding": [
                 
