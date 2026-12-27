@@ -35,7 +35,7 @@ interface TrayActions {
 
 @Composable
 fun MenuScope.TrayMenu(uiState: TrayUiState, actions: TrayActions, onQuit: () -> Unit) {
-    val enabled = !uiState.isDialogOpen
+    val enabled = !uiState.isBusy
     uiState.snippets.forEach { snippet ->
         Item(snippet.title, enabled = enabled, onClick = { actions.copySnippet(snippet) })
     }

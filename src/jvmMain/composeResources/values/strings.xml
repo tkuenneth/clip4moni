@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="edit_entries">Einträge bearbeiten</string>
+    <string name="move_up">Nach oben</string>
+    <string name="move_down">Nach unten</string>
+    <string name="edit">Bearbeiten</string>
+    <string name="delete">Löschen</string>
+    <string name="copy">Kopieren</string>
+    <string name="new_entry">Neuer Eintrag</string>
+    <string name="edit_entry">Eintrag bearbeiten</string>
+    <string name="description">Beschreibung</string>
+    <string name="contents">Inhalt</string>
+    <string name="settings">Einstellungen</string>
+    <string name="snippets_directory">Textschnipsel-Verzeichnis</string>
+    <string name="choose">Auswählen</string>
+    <string name="repair">Reparieren</string>
+    <string name="bring_to_front">Fenster in den Vordergrund bringen</string>
+    <string name="show_contents">Inhalt anzeigen</string>
+    <string name="decode">Escape-Sequenzen dekodieren</string>
+    <string name="replace">Ersetzen</string>
+    <string name="replace_from">Ersetze</string>
+    <string name="replace_to">Durch</string>
+    <string name="about">Über Clip4Moni</string>
+    <string name="open_source_licenses">Open-Source-Lizenzen</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="save_failed">Der Eintrag konnte nicht gespeichert werden</string>
+    <string name="invalid_expression">Kein gültiger regulärer Ausdruck</string>
+    <string name="invalid_replacement">Kein gültiger Ersetzungstext</string>
+    <string name="about_title">Clip4Moni %1$s</string>
+    <string name="about_author">written by Thomas Künneth</string>
+    <string name="about_system">Java version: %1$s (%2$s)\nOperating system: %3$s\nScreen resolution: %4$s</string>
+    <string name="about_license">This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License version 2 as published by the Free Software Foundation.</string>
+    <string name="about_warranty">This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.</string>
+    <string name="about_license_name">GNU General Public License</string>
+</resources>

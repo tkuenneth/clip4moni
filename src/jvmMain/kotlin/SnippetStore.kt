@@ -24,19 +24,14 @@ import java.io.File
 
 data class Snippet(val title: String, val fileName: String)
 
-interface SnippetStore {
-    fun load(): List<Snippet>
-    fun save(snippets: List<Snippet>)
-}
+class FileSnippetStore(private val listFile: () -> File) {
 
-class FileSnippetStore(private val listFile: () -> File) : SnippetStore {
-
-    override fun load(): List<Snippet> = FileHelper.loadFile(listFile())
+    fun load(): List<Snippet> = FileHelper.loadFile(listFile())
         .split("\n")
         .mapNotNull { line -> parseSnippet(line.trim { it <= ' ' }) }
 
-    override fun save(snippets: List<Snippet>) {
-        FileHelper.saveFile(listFile(), snippets.joinToString("\n") { Entry(it.title, it.fileName).all })
+    fun save(snippets: List<Snippet>) {
+        FileHelper.saveFile(listFile(), snippets.joinToString("\n") { "${it.title.length}|${it.title}|${it.fileName}" })
     }
 }
 

@@ -39,13 +39,6 @@ public class Messages {
     public static final String MI_SETTINGS = getString("MI_SETTINGS");
     public static final String MI_LAUNCH = getString("MI_LAUNCH");
 
-    // buttons
-    public static final String BTTN_UP = getString("BTTN_UP");
-    public static final String BTTN_DOWN = getString("BTTN_DOWN");
-    public static final String BTTN_DELETE = getString("BTTN_DELETE");
-    public static final String BTTN_EDIT = getString("BTTN_EDIT");
-    public static final String BTTN_COPY = getString("BTTN_COPY");
-
     public static String getString(String key) {
         return B.getString(key);
     }

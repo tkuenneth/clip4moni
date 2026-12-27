@@ -1,3 +1,5 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import java.util.*
 import java.io.*
@@ -6,6 +8,7 @@ plugins {
     kotlin("multiplatform")
     id("org.jetbrains.compose")
     kotlin("plugin.compose")
+    id("com.mikepenz.aboutlibraries.plugin")
     id("de.infix.testBalloon")
 }
 
@@ -33,10 +36,20 @@ kotlin {
         }
         jvmMain.dependencies {
             implementation("org.jetbrains.compose.ui:ui:${property("compose.version")}")
+            implementation("org.jetbrains.compose.ui:ui-tooling-preview:${property("compose.version")}")
+            implementation("org.jetbrains.compose.foundation:foundation:${property("compose.version")}")
+            implementation("org.jetbrains.compose.material3:material3:${property("compose.version")}")
+            implementation("org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose:${property("lifecycle.version")}")
+            implementation("org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:${property("lifecycle.version")}")
+            implementation("io.insert-koin:koin-compose-viewmodel:${property("koin.version")}")
+            implementation("io.github.vinceglb:filekit-dialogs:${property("filekit.version")}")
+            implementation("com.mikepenz:aboutlibraries-compose-m3:${property("aboutlibraries.version")}")
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:${property("coroutines.version")}")
         }
         jvmTest.dependencies {
             implementation("de.infix.testBalloon:testBalloon-framework-core:${property("testballoon.version")}")
             implementation("org.jetbrains.compose.ui:ui-test:${property("compose.version")}")
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:${property("coroutines.version")}")
             implementation(kotlin("test"))
         }
     }
@@ -44,6 +57,55 @@ kotlin {
 
 compose.resources {
     packageOfResClass = "com.thomaskuenneth.clip4moni.generated.resources"
+}
+
+abstract class GenerateAboutLibrariesConfig : DefaultTask() {
+
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val thirdParty: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val config: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val libraries = config.get().dir("libraries").asFile
+        val licenses = config.get().dir("licenses").asFile
+        config.get().asFile.deleteRecursively()
+        libraries.mkdirs()
+        licenses.mkdirs()
+        thirdParty.get().asFile.listFiles(File::isDirectory).orEmpty().forEach { component ->
+            File(component, LIBRARY).copyTo(File(libraries, "${component.name}.json"))
+            val text = component.listFiles { file -> file.isFile && !file.isHidden && file.name !in setOf(LIBRARY, LICENSE) }.orEmpty().single()
+            val details = JsonSlurper().parse(File(component, LICENSE)) as Map<*, *>
+            File(licenses, "${component.name}.json").writeText(JsonOutput.toJson(details + ("content" to text.readText())))
+        }
+    }
+
+    private companion object {
+        const val LIBRARY = "library.json"
+        const val LICENSE = "license.json"
+    }
+}
+
+val generateAboutLibrariesConfig = tasks.register<GenerateAboutLibrariesConfig>("generateAboutLibrariesConfig") {
+    thirdParty = layout.projectDirectory.dir("third_party")
+    config = layout.buildDirectory.dir("generated/aboutLibrariesConfig")
+}
+
+aboutLibraries {
+    collect {
+        configPath = generateAboutLibrariesConfig.flatMap { it.config }
+    }
+    export {
+        prettyPrint = true
+        outputFile = file("src/jvmMain/composeResources/files/aboutlibraries.json")
+    }
+}
+
+tasks.named("copyNonXmlValueResourcesForJvmMain").configure {
+    dependsOn("exportLibraryDefinitions")
 }
 
 tasks.withType<Test>().configureEach {
@@ -60,13 +122,17 @@ val macExtraPlistKeys: String
 compose.desktop {
     application {
         mainClass = "com.thomaskuenneth.clip4moni.MainKt"
+        buildTypes.release.proguard {
+            optimize.set(false)
+            configurationFiles.from(project.file("proguard-rules.pro"))
+        }
         nativeDistributions {
-            modules("java.instrument", "java.prefs", "java.scripting", "jdk.unsupported")
+            modules("java.instrument", "java.prefs", "jdk.accessibility", "jdk.unsupported")
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Clip4Moni"
             packageVersion = version.toString()
             description = "Manage text snippets"
-            copyright = "2008 - 2023 Thomas Kuenneth. All rights reserved."
+            copyright = "2008 - 2026 Thomas Kuenneth. All rights reserved."
             vendor = "Thomas Kuenneth"
             macOS {
                 bundleID = "com.thomaskuenneth.clip4moni"
@@ -86,6 +152,9 @@ compose.desktop {
             windows {
                 iconFile.set(project.file("artwork/Clip4Moni.ico"))
                 menuGroup = "Thomas Kuenneth"
+            }
+            linux {
+                modules("jdk.security.auth")
             }
         }
     }

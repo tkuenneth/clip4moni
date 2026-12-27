@@ -20,47 +20,139 @@
  */
 package com.thomaskuenneth.clip4moni
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.thomaskuenneth.clip4moni.data.ClipboardRepository
+import com.thomaskuenneth.clip4moni.data.ForegroundApp
+import com.thomaskuenneth.clip4moni.data.SettingsRepository
+import com.thomaskuenneth.clip4moni.data.SnippetRepository
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+sealed interface AppDialog {
+    data object SnippetList : AppDialog
+    data class NewEntry(val clipboardText: String) : AppDialog
+    data class ShowContents(val clipboardText: String) : AppDialog
+    data class Replace(val clipboardText: String) : AppDialog
+    data object Settings : AppDialog
+    data object About : AppDialog
+}
 
 data class TrayUiState(
     val snippets: List<Snippet>,
     val launchItems: List<LaunchItem>,
-    val isDialogOpen: Boolean = false,
+    val isBusy: Boolean = false,
+    val dialog: AppDialog? = null,
 )
 
-class TrayViewModel(private val store: SnippetStore, launchItems: List<LaunchItem>) {
+class TrayViewModel(
+    private val snippetRepository: SnippetRepository,
+    private val settingsRepository: SettingsRepository,
+    private val clipboardRepository: ClipboardRepository,
+    private val foregroundApp: ForegroundApp,
+    private val launchItems: List<LaunchItem>,
+    private val startProgram: (List<String>) -> Unit,
+) : ViewModel(), TrayActions {
 
-    private val _uiState = MutableStateFlow(TrayUiState(snippets = store.load(), launchItems = launchItems))
-    val uiState: StateFlow<TrayUiState> = _uiState.asStateFlow()
+    private data class Interaction(val isBusy: Boolean = false, val dialog: AppDialog? = null)
 
-    fun reload(): Boolean {
-        val snippets = store.load()
-        val changed = snippets != _uiState.value.snippets
-        _uiState.update { it.copy(snippets = snippets) }
-        return changed
-    }
+    private val interaction = MutableStateFlow(Interaction())
+    private var previousApp: String? = null
+    private var initializeCalled = false
 
-    fun add(snippet: Snippet) = save(_uiState.value.snippets + snippet)
+    val uiState: StateFlow<TrayUiState> =
+        combine(snippetRepository.snippets, interaction, ::uiStateOf).stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+            initialValue = uiStateOf(snippetRepository.snippets.value, interaction.value),
+        )
 
-    fun save(snippets: List<Snippet>) {
-        store.save(snippets)
-        _uiState.update { it.copy(snippets = snippets) }
-    }
-
-    fun withDialog(action: () -> Unit) {
-        if (_uiState.value.isDialogOpen) return
-        setDialogOpen(true)
-        try {
-            action()
-        } finally {
-            setDialogOpen(false)
+    fun initialize() {
+        if (initializeCalled) return
+        initializeCalled = true
+        viewModelScope.launch {
+            settingsRepository.settings
+                .map { it.snippetsDirectory }
+                .distinctUntilChanged()
+                .collectLatest { snippetRepository.watch() }
         }
     }
 
-    private fun setDialogOpen(isDialogOpen: Boolean) {
-        _uiState.update { it.copy(isDialogOpen = isDialogOpen) }
+    override fun copySnippet(snippet: Snippet) = interact {
+        clipboardRepository.write(snippetRepository.readContents(snippet))
+        null
+    }
+
+    override fun runPlugin(name: String) = interact {
+        val text = readClipboard()
+        when (name) {
+            PluginManager.MI_SHOW_CONTENTS -> AppDialog.ShowContents(text)
+            PluginManager.MI_REPLACE -> AppDialog.Replace(text)
+            else -> {
+                PluginManager.callPlugin(name, text)?.let(clipboardRepository::write)
+                null
+            }
+        }
+    }
+
+    override fun launch(arguments: List<String>) = startProgram(arguments)
+
+    override fun addFromClipboard() = interact { AppDialog.NewEntry(readClipboard()) }
+
+    override fun editList() = interact { AppDialog.SnippetList }
+
+    override fun showInfo() = interact { AppDialog.About }
+
+    override fun showSettings() = interact { AppDialog.Settings }
+
+    fun onReplaced(text: String) {
+        clipboardRepository.write(text)
+        closeDialog()
+    }
+
+    fun closeDialog() {
+        if (interaction.value.dialog == null) return
+        interaction.value = Interaction(isBusy = true)
+        viewModelScope.launch { finish() }
+    }
+
+    private fun interact(action: suspend () -> AppDialog?) {
+        if (interaction.value.isBusy) return
+        interaction.value = Interaction(isBusy = true)
+        viewModelScope.launch {
+            previousApp = foregroundApp.bringToFront()
+            var dialog: AppDialog? = null
+            try {
+                dialog = action()
+            } finally {
+                if (dialog == null) finish() else interaction.value = Interaction(isBusy = true, dialog = dialog)
+            }
+        }
+    }
+
+    private suspend fun finish() {
+        foregroundApp.returnTo(previousApp)
+        interaction.value = Interaction()
+    }
+
+    private suspend fun readClipboard(): String {
+        delay(CLIPBOARD_DELAY_MILLIS)
+        return clipboardRepository.read()
+    }
+
+    private fun uiStateOf(snippets: List<Snippet>, interaction: Interaction) =
+        TrayUiState(snippets, launchItems, interaction.isBusy, interaction.dialog)
+
+    private companion object {
+        const val STOP_TIMEOUT_MILLIS = 5_000L
+        const val CLIPBOARD_DELAY_MILLIS = 250L
     }
 }

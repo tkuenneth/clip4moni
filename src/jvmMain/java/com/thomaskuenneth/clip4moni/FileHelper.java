@@ -20,7 +20,6 @@
  */
 package com.thomaskuenneth.clip4moni;
 
-import javax.swing.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -109,19 +108,6 @@ public class FileHelper {
     }
 
     /**
-     * Gets an instance of File.
-     *
-     * @param name name of the file
-     * @return instance of File
-     */
-    public static File createFilename(String name) {
-        if (name != null) {
-            return new File(Helper.getSnippetsDir(), name);
-        }
-        return null;
-    }
-
-    /**
      * Checks if a file starts with a magic.
      *
      * @param f file to check
@@ -150,20 +136,5 @@ public class FileHelper {
             }
         }
         return result;
-    }
-
-    public static String getResourceAsString(Class<? extends JComponent> c, String url) {
-        StringBuilder sb = new StringBuilder();
-        try (InputStream is = c.getResourceAsStream(url)) {
-            if (is != null) {
-                int i;
-                while ((i = is.read()) != -1) {
-                    sb.append((char) i);
-                }
-            }
-        } catch (IOException e) {
-            LOGGER.throwing(TAG, "getResourceAsString", e);
-        }
-        return sb.toString();
     }
 }

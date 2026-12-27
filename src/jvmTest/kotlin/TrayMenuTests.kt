@@ -135,7 +135,7 @@ val TrayMenuTests by testSuite(
             val all = menu.labels().filter { it != SEPARATOR }
             assertEquals(all, menu.enabledLabels())
 
-            show(TrayUiState(listOf(first), launchItems, isDialogOpen = true))
+            show(TrayUiState(listOf(first), launchItems, isBusy = true))
             assertEquals(listOf(Messages.MI_QUIT), menu.enabledLabels())
 
             show(TrayUiState(listOf(first), launchItems))

@@ -24,8 +24,6 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
 import javax.swing.text.html.HTMLEditorKit;
 import javax.swing.text.rtf.RTFEditorKit;
-import java.awt.Menu;
-import java.awt.event.ActionListener;
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -55,10 +53,10 @@ public class PluginManager {
     private static final String MI_UPPERCASE = Messages.getString("MI_UPPERCASE");
     private static final String MI_REMOVE_CRLF = Messages.getString("MI_REMOVE_CRLF");
     private static final String MI_REMOVE_SPECIALS = Messages.getString("MI_REMOVE_SPECIALS");
-    private static final String MI_SHOW_CONTENTS = Messages.getString("MI_SHOW_CONTENTS");
+    public static final String MI_SHOW_CONTENTS = Messages.getString("MI_SHOW_CONTENTS");
     private static final String MI_HTML_TO_RTF = Messages.getString("MI_HTML_TO_RTF");
     private static final String MI_QUOTE = Messages.getString("MI_QUOTE");
-    private static final String MI_REPLACE = Messages.getString("MI_REPLACE");
+    public static final String MI_REPLACE = Messages.getString("MI_REPLACE");
     private static final String MI_CREATE_UUID = Messages.getString("MI_CREATE_UUID");
 
     private static final String[] PLUGINS = new String[]{MI_SHOW_CONTENTS,
@@ -71,15 +69,6 @@ public class PluginManager {
 
     public static List<String> getPlugins() {
         return List.of(PLUGINS);
-    }
-
-    public static void populateMenu(Menu pm, ActionListener al) {
-        for (String piName : PLUGINS) {
-            UIHelper.createMenuItem(piName, pm, al, null);
-            if (pm.getItemCount() == SEPARATOR_POSITION) {
-                pm.addSeparator();
-            }
-        }
     }
 
     public static String callPlugin(String cmd, String in) {
@@ -99,13 +88,6 @@ public class PluginManager {
             return processData(PluginManager::removeCrLf, in, false);
         } else if (cmd.equalsIgnoreCase(MI_REMOVE_SPECIALS)) {
             return processData(PluginManager::removeSpecials, in, false);
-        } else if (cmd.equalsIgnoreCase(MI_SHOW_CONTENTS)) {
-            new ShowContentsDialog(in).showDialog();
-            return in;
-        } else if (cmd.equalsIgnoreCase(MI_REPLACE)) {
-            ReplaceDialog d = new ReplaceDialog(in);
-            d.showDialog();
-            return d.getContents();
         } else if (cmd.equalsIgnoreCase(MI_QUOTE)) {
             return quote(in);
         } else if (cmd.equalsIgnoreCase(MI_CREATE_UUID)) {
