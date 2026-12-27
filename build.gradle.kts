@@ -6,6 +6,7 @@ plugins {
     kotlin("multiplatform")
     id("org.jetbrains.compose")
     kotlin("plugin.compose")
+    id("de.infix.testBalloon")
 }
 
 group = "com.thomaskuenneth.clip4moni"
@@ -27,10 +28,27 @@ kotlin {
     jvmToolchain(21)
     jvm()
     sourceSets {
+        commonMain.dependencies {
+            implementation("org.jetbrains.compose.components:components-resources:${property("compose.version")}")
+        }
         jvmMain.dependencies {
             implementation("org.jetbrains.compose.ui:ui:${property("compose.version")}")
         }
+        jvmTest.dependencies {
+            implementation("de.infix.testBalloon:testBalloon-framework-core:${property("testballoon.version")}")
+            implementation("org.jetbrains.compose.ui:ui-test:${property("compose.version")}")
+            implementation(kotlin("test"))
+        }
     }
+}
+
+compose.resources {
+    packageOfResClass = "com.thomaskuenneth.clip4moni.generated.resources"
+}
+
+tasks.withType<Test>().configureEach {
+    inputs.dir("artwork").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file(".idea/icon.svg").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 val macExtraPlistKeys: String

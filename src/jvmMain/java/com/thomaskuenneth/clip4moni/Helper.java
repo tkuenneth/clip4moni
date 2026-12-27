@@ -91,17 +91,6 @@ public class Helper {
         prefs.putBoolean(MACOSX_WORKAROUND, active);
     }
 
-    public static void restoreLookAndFeel() {
-        Preferences prefs = getPrefs();
-        String lookAndFeelClassName = prefs.get(LOOK_AND_FEEL, UIManager.getSystemLookAndFeelClassName());
-        try {
-            UIManager.setLookAndFeel(lookAndFeelClassName);
-        } catch (ClassNotFoundException | InstantiationException
-                 | IllegalAccessException | UnsupportedLookAndFeelException tr) {
-            LOGGER.log(Level.SEVERE, "restoreLookAndFeel", tr);
-        }
-    }
-
     public static void storeLookAndFeel(String lookAndFeelClassName) {
         Preferences prefs = getPrefs();
         prefs.put(LOOK_AND_FEEL, lookAndFeelClassName);

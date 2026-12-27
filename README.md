@@ -4,3 +4,9 @@ Clip4Moni manages text snippets. Text snippets are frequently used pieces of tex
 just choose it from a menu. The corresponding text is put on the system clipboard. Use *PASTE* in the destination application to insert the text or phrase. 
 
 The app is released under the terms of the GNU GENERAL PUBLIC LICENSE Version 2. You can download native installers for Windows and macOS from the [Releases](https://github.com/tkuenneth/clip4moni/releases/latest) section.
+
+## Development
+
+- Run the tests: `./gradlew jvmTest`
+- Regenerate the app and tray icons (macOS, needs Inkscape): `python3 artwork/render_app_icon.py`
+- Regenerate the GitHub social media preview (needs librsvg and ImageMagick): `python3 artwork/render_github_preview.py`

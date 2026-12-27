@@ -24,28 +24,9 @@ public class Entry {
 
     private String key, value;
 
-    public Entry() {
-    }
-
     public Entry(String key, String value) {
         this.key = key;
         this.value = value;
-    }
-
-    public static Entry createEntry(String all) {
-        Entry e = new Entry();
-        e.setAll(all);
-        return e;
-    }
-
-    public void setAll(String all) {
-        int pos = all.indexOf('|');
-        if (pos > 0) {
-            int len = Integer.parseInt(all.substring(0, pos));
-            pos += 1;
-            setKey(all.substring(pos, pos + len));
-            value = all.substring(pos + len + 1);
-        }
     }
 
     public String getAll() {

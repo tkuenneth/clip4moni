@@ -100,12 +100,4 @@ public class UIHelper {
         menu.add(item);
         return item;
     }
-
-    public static Menu createMenu(String title) {
-        Menu menu = new Menu(title);
-        if (MENU_FONT != null) {
-            menu.setFont(MENU_FONT);
-        }
-        return menu;
-    }
 }

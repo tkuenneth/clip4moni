@@ -33,6 +33,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.StringReader;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.logging.Level;
@@ -66,10 +67,16 @@ public class PluginManager {
             MI_REMOVE_CRLF, MI_REMOVE_SPECIALS, MI_STRIP_NUMBERS,
             MI_HTML_TO_RTF, MI_QUOTE, MI_CREATE_UUID};
 
+    public static final int SEPARATOR_POSITION = 2;
+
+    public static List<String> getPlugins() {
+        return List.of(PLUGINS);
+    }
+
     public static void populateMenu(Menu pm, ActionListener al) {
         for (String piName : PLUGINS) {
             UIHelper.createMenuItem(piName, pm, al, null);
-            if (pm.getItemCount() == 2) {
+            if (pm.getItemCount() == SEPARATOR_POSITION) {
                 pm.addSeparator();
             }
         }

@@ -3,7 +3,7 @@
  *
  * This file is part of Clip4Moni.
  *
- * Copyright (C) 2022 - 2023  Thomas Kuenneth
+ * Copyright (C) 2022 - 2026  Thomas Kuenneth
  *
  * Clip4Moni is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License version 2
@@ -20,10 +20,15 @@
  */
 package com.thomaskuenneth.clip4moni
 
-import java.awt.*
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.window.Tray
+import androidx.compose.ui.window.application
+import androidx.compose.ui.window.isTraySupported
+import com.thomaskuenneth.clip4moni.generated.resources.Res
+import com.thomaskuenneth.clip4moni.generated.resources.tray_icon
+import java.awt.Taskbar
 import java.awt.datatransfer.*
-import java.awt.event.ActionEvent
-import java.awt.event.ActionListener
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
@@ -39,6 +44,7 @@ import javax.swing.DefaultListModel
 import javax.swing.JOptionPane
 import javax.swing.SwingUtilities
 import kotlin.system.exitProcess
+import org.jetbrains.compose.resources.painterResource
 
 private val CLASSNAME = Clip4Moni::class.java.name
 private val LOGGER = Logger.getLogger(CLASSNAME)
@@ -49,12 +55,22 @@ private lateinit var plainText: DataFlavor
 val instance = Clip4Moni()
 
 fun main() {
+    if (!isTraySupported) {
+        LOGGER.log(Level.SEVERE, "system tray not supported")
+        exitProcess(1)
+    }
     SwingUtilities.invokeLater {
-        instance.setupTaskbar()
-        Helper.restoreLookAndFeel()
-        prepareClipboard()
-        instance.createUI()
-        instance.setupWatchService()
+        instance.setup()
+    }
+    application {
+        val uiState by instance.viewModel.uiState.collectAsState()
+        Tray(
+            icon = painterResource(Res.drawable.tray_icon),
+            tooltip = Helper.PROGNAME,
+            onAction = instance::editList,
+        ) {
+            TrayMenu(uiState = uiState, actions = instance, onQuit = ::exitApplication)
+        }
     }
 }
 
@@ -127,51 +143,22 @@ private fun copyFromClipboard(): String {
     return sb.toString()
 }
 
-private fun quit(result: Int = 0) {
-    exitProcess(result)
-}
+class Clip4Moni : TrayActions, ClipboardOwner {
 
-class Clip4Moni : ActionListener, ClipboardOwner {
+    val viewModel = TrayViewModel(
+        store = FileSnippetStore(Helper::getFileList),
+        launchItems = parseLaunchList(FileHelper.loadFile(File(System.getProperty("user.home"), "LaunchList.txt"))),
+    )
 
-    private lateinit var menu: PopupMenu
-    private lateinit var snippets: DefaultListModel<Entry>
+    private val editorEntries = DefaultListModel<Entry>()
 
-    private var pluginMenu: Menu? = null
-    private var launchMenu: Menu? = null
-
-    private val execute = ActionListener { e: ActionEvent ->
-        try {
-            val args = e.actionCommand
-            val l = ArrayList<String>()
-            val sb = StringBuilder()
-            var quoted = false
-            for (element in args) {
-                when (element) {
-                    '\"' -> {
-                        quoted = !quoted
-                        if (!quoted) {
-                            l.add(sb.toString())
-                            sb.setLength(0)
-                        }
-                    }
-
-                    ' ' -> if (!quoted) {
-                        l.add(sb.toString())
-                        sb.setLength(0)
-                    } else {
-                        sb.append(element)
-                    }
-
-                    else -> sb.append(element)
-                }
-            }
-            Runtime.getRuntime().exec(l.toTypedArray())
-        } catch (ex: IOException) {
-            LOGGER.log(Level.SEVERE, "Runtime.getRuntime().exec()", ex)
-        }
+    fun setup() {
+        setupTaskbar()
+        prepareClipboard()
+        setupWatchService()
     }
 
-    fun setupTaskbar() {
+    private fun setupTaskbar() {
         if (Taskbar.isTaskbarSupported()) {
             Taskbar.getTaskbar().run {
                 if (isSupported(Taskbar.Feature.ICON_IMAGE)) {
@@ -181,7 +168,7 @@ class Clip4Moni : ActionListener, ClipboardOwner {
         }
     }
 
-    fun setupWatchService() {
+    private fun setupWatchService() {
         val t = Thread {
             try {
                 val watchService = FileSystems.getDefault().newWatchService()
@@ -198,8 +185,11 @@ class Clip4Moni : ActionListener, ClipboardOwner {
                     for (event in key.pollEvents()) {
                         val name = event.context().toString()
                         if (Helper.LISTNAME == name) {
-                            loadList()
-                            populatePopup()
+                            SwingUtilities.invokeLater {
+                                if (viewModel.reload()) {
+                                    showInEditor(viewModel.uiState.value.snippets)
+                                }
+                            }
                         }
                     }
                     key.reset()
@@ -214,155 +204,52 @@ class Clip4Moni : ActionListener, ClipboardOwner {
         t.start()
     }
 
-    fun createUI() {
-        if (!SystemTray.isSupported()) {
-            LOGGER.log(Level.SEVERE, "system tray not supported")
-            quit(1)
-        }
-        val tray = SystemTray.getSystemTray()
-        snippets = DefaultListModel()
-        loadList()
-        // build the currentMenu
-        menu = PopupMenu(Helper.PROGNAME)
-        createPluginMenu()
-        createLaunchMenu()
-        populatePopup()
-        // load and activate systemtray icon
-        val preferredSize = tray.trayIconSize
-        LOGGER.log(
-            Level.CONFIG,
-            "tray icon size: {0}x{1} pixels",
-            arrayOf<Any>(preferredSize.width, preferredSize.height)
-        )
-        val name = if (preferredSize.height >= 22) ICON_FILENAME_22 else ICON_FILENAME_16
-        val icon = UIHelper.getImageIcon(javaClass, name)
-        val trayIcon = TrayIcon(icon.image, Helper.PROGNAME, menu)
-        trayIcon.actionCommand = Messages.MI_EDITLIST
-        trayIcon.addActionListener(this)
-        try {
-            tray.add(trayIcon)
-        } catch (ex: AWTException) {
-            LOGGER.throwing(CLASSNAME, "createUI", ex)
-        }
+    private fun showInEditor(snippets: List<Snippet>) {
+        editorEntries.removeAllElements()
+        snippets.forEach { editorEntries.addElement(Entry(it.title, it.fileName)) }
     }
 
-    @Synchronized
-    private fun loadList() {
-        snippets.removeAllElements()
-        val data = FileHelper.loadFile(Helper.getFileList())
-        val list = data.split("\n".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
-        for (elem in list) {
-            if (elem.isNotEmpty()) {
-                val line = elem.trim { it <= ' ' }
-                snippets.addElement(Entry.createEntry(line))
-            }
-        }
+    private fun editorSnippets(): List<Snippet> =
+        editorEntries.elements().toList().map { Snippet(title = it.key, fileName = it.value) }
+
+    private fun runInFront(action: () -> Unit) = viewModel.withDialog {
+        val frontmostApp = MacHelp.getFrontmostApp()
+        MacHelp.activateApp(Helper.PROGNAME)
+        action()
+        MacHelp.activateApp(frontmostApp)
     }
 
-    private fun saveList(fileList: File) {
-        val sb = StringBuilder()
-        for (i in 0 until snippets.size()) {
-            if (i > 0) {
-                sb.append('\n')
-            }
-            sb.append(snippets.elementAt(i).all)
-        }
-        FileHelper.saveFile(fileList, sb.toString())
-    }
+    override fun copySnippet(snippet: Snippet) = runInFront { paste(snippet.fileName) }
 
-    private fun invokePlugin(cmd: String) {
+    override fun runPlugin(name: String) {
         Thread {
-            val name = MacHelp.getFrontmostApp()
+            val frontmostApp = MacHelp.getFrontmostApp()
             MacHelp.activateApp(Helper.PROGNAME)
             try {
                 Thread.sleep(250)
             } catch (ignored: InterruptedException) {
             }
-            PluginManager.callPlugin(cmd, copyFromClipboard())?.let { text ->
+            PluginManager.callPlugin(name, copyFromClipboard())?.let { text ->
                 SwingUtilities.invokeLater {
                     setContents(text)
-                    MacHelp.activateApp(name)
+                    MacHelp.activateApp(frontmostApp)
                 }
             }
         }.start()
     }
 
-    private fun createPluginMenu() {
-        val al = ActionListener { e: ActionEvent ->
-            val cmd = e.actionCommand
-            invokePlugin(cmd)
-        }
-        pluginMenu = UIHelper.createMenu(Messages.MI_CLIPBOARD)
-        PluginManager.populateMenu(pluginMenu, al)
-    }
-
-    private fun createLaunchMenu() {
-        launchMenu = UIHelper.createMenu(Messages.MI_LAUNCH)
-        val launchList = File(System.getProperty("user.home"), "LaunchList.txt")
-        val data = FileHelper.loadFile(launchList)
-        val menus: MutableList<Menu?> = ArrayList()
-        menus.add(launchMenu)
-        if (data != null) {
-            val list = data.split("\n".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
-            for (elem in list) {
-                if (elem.isNotEmpty()) {
-                    val last = menus.size - 1
-                    val currentMenu = menus[last]
-                    val line = elem.trim { it <= ' ' }
-                    if (line.startsWith("---")) {
-                        currentMenu!!.addSeparator()
-                    } else if (line == "..") {
-                        if (menus.size > 1) {
-                            menus.removeAt(last)
-                        }
-                    } else if (line.startsWith(">> ")) {
-                        val name = line.substring(3)
-                        if (name.isNotEmpty()) {
-                            val subMenu = Menu(name)
-                            currentMenu!!.add(subMenu)
-                            menus.add(subMenu)
-                        }
-                    } else {
-                        val entry = line.split("=".toRegex()).dropLastWhile { it.isEmpty() }
-                            .toTypedArray()
-                        if (entry.size == 2) {
-                            UIHelper.createMenuItem(entry[0], currentMenu, execute, entry[1])
-                        }
-                    }
-                }
-            }
+    override fun launch(arguments: List<String>) {
+        try {
+            Runtime.getRuntime().exec(arguments.toTypedArray())
+        } catch (ex: IOException) {
+            LOGGER.log(Level.SEVERE, "Runtime.getRuntime().exec()", ex)
         }
     }
 
-    @Synchronized
-    private fun populatePopup() {
-        menu.removeAll()
-        val num = snippets.size()
-        for (i in 0 until num) {
-            val entry = snippets.elementAt(i)
-            UIHelper.createMenuItem(entry.key, menu, this, entry.value)
-        }
-        if (num > 0) {
-            menu.addSeparator()
-        }
-        menu.add(pluginMenu)
-        menu.addSeparator()
-        UIHelper.createMenuItem(Messages.MI_GETFROMCLIPBOARD, menu, this, null)
-        UIHelper.createMenuItem(Messages.MI_EDITLIST, menu, this, null)
-        menu.addSeparator()
-        UIHelper.createMenuItem(Messages.MI_INFO, menu, this, null)
-        UIHelper.createMenuItem(Messages.MI_SETTINGS, menu, this, null)
-        if (launchMenu!!.itemCount > 0) {
-            menu.add(launchMenu)
-        }
-        menu.addSeparator()
-        UIHelper.createMenuItem(Messages.MI_QUIT, menu, this, null)
-    }
-
-    private fun editList() {
-        val d = EditEntriesDialog(snippets)
-        d.showDialog()
-        saveList(Helper.getFileList())
+    override fun editList() = runInFront {
+        showInEditor(viewModel.uiState.value.snippets)
+        EditEntriesDialog(editorEntries).showDialog()
+        viewModel.save(editorSnippets())
     }
 
     fun editContents(contents: String?, e: Entry?) {
@@ -383,37 +270,18 @@ class Clip4Moni : ActionListener, ClipboardOwner {
             val f = FileHelper.createFilename(name)
             if (FileHelper.saveFile(f, addEntryDialog.contents)) {
                 if (e == null) {
-                    /*
-                     * add entry to snippets
-                     */
-                    snippets.addElement(Entry(title, name))
+                    viewModel.add(Snippet(title = title, fileName = name))
                 } else {
                     e.key = title
+                    viewModel.save(editorSnippets())
                 }
-                saveList(Helper.getFileList())
             }
         }
     }
 
-    private fun enableMenuEntries(state: Boolean) {
-        for (i in 0 until menu.itemCount) {
-            val item = menu.getItem(i)
-            // that's the way AWT creates a separator
-            val label = menu.label
-            if (label != null && menu.label.startsWith("-")) {
-                continue
-            }
-            item.actionCommand?.run {
-                item.isEnabled = this == Messages.MI_QUIT || state
-            }
-        }
-    }
+    override fun addFromClipboard() = runInFront { editContents(copyFromClipboard(), null) }
 
-    private fun readFromClipboard() {
-        editContents(copyFromClipboard(), null)
-    }
-
-    private fun info() {
+    override fun showInfo() = runInFront {
         val icon = UIHelper.getImageIcon(javaClass, PROGRAM_ICON)
         JOptionPane.showMessageDialog(
             null, AboutView(), Messages.getString("STR_ABOUT"),
@@ -421,14 +289,13 @@ class Clip4Moni : ActionListener, ClipboardOwner {
         )
     }
 
-    private fun settings() {
+    override fun showSettings() = runInFront {
         val d = SettingsDialog()
         if (d.showDialog() == JOptionPane.OK_OPTION) {
             Helper.setSnippetsDir(d.snippetsDir)
             Helper.storeLookAndFeel(d.lookAndFeel)
             Helper.setMacOSXWorkaroundActive(d.isMacOSXWorkaroundActive)
-            loadList()
-            populatePopup()
+            viewModel.reload()
         }
     }
 
@@ -437,35 +304,10 @@ class Clip4Moni : ActionListener, ClipboardOwner {
         if (!f.delete()) {
             LOGGER.log(Level.SEVERE, String.format("%s not found", f.absolutePath))
         }
-        snippets.removeElement(e)
-        saveList(Helper.getFileList())
+        editorEntries.removeElement(e)
+        viewModel.save(editorSnippets())
     }
 
-    // ActionListener
-    override fun actionPerformed(e: ActionEvent) {
-        val name = MacHelp.getFrontmostApp()
-        MacHelp.activateApp(Helper.PROGNAME)
-        enableMenuEntries(false)
-        val cmd = e.actionCommand
-        if (Messages.MI_GETFROMCLIPBOARD == cmd) {
-            readFromClipboard()
-        } else if (Messages.MI_INFO == cmd) {
-            info()
-        } else if (Messages.MI_SETTINGS == cmd) {
-            settings()
-        } else if (Messages.MI_QUIT == cmd) {
-            quit()
-        } else if (Messages.MI_EDITLIST == cmd) {
-            editList()
-        } else {
-            paste(cmd)
-        }
-        enableMenuEntries(true)
-        populatePopup()
-        MacHelp.activateApp(name)
-    }
-
-    // ClipboardOwner
     override fun lostOwnership(clipboard: Clipboard, contents: Transferable) {
         LOGGER.info(contents.toString())
     }
@@ -474,8 +316,6 @@ class Clip4Moni : ActionListener, ClipboardOwner {
         @JvmField
         val VERSION: String = getBundle("version").getString("VERSION")
 
-        private const val ICON_FILENAME_16 = "com/thomaskuenneth/clip4moni/graphics/16x16.png"
-        private const val ICON_FILENAME_22 = "com/thomaskuenneth/clip4moni/graphics/17x22.png"
         private const val PROGRAM_ICON = "com/thomaskuenneth/clip4moni/graphics/logo.png"
     }
 }
