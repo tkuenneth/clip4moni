@@ -90,6 +90,7 @@ import com.thomaskuenneth.clip4moni.generated.resources.about_license_name
 import com.thomaskuenneth.clip4moni.generated.resources.bring_to_front
 import com.thomaskuenneth.clip4moni.generated.resources.cancel
 import com.thomaskuenneth.clip4moni.generated.resources.choose
+import com.thomaskuenneth.clip4moni.generated.resources.close
 import com.thomaskuenneth.clip4moni.generated.resources.contents
 import com.thomaskuenneth.clip4moni.generated.resources.copy
 import com.thomaskuenneth.clip4moni.generated.resources.decode
@@ -100,11 +101,12 @@ import com.thomaskuenneth.clip4moni.generated.resources.invalid_expression
 import com.thomaskuenneth.clip4moni.generated.resources.invalid_replacement
 import com.thomaskuenneth.clip4moni.generated.resources.move_down
 import com.thomaskuenneth.clip4moni.generated.resources.move_up
-import com.thomaskuenneth.clip4moni.generated.resources.ok
 import com.thomaskuenneth.clip4moni.generated.resources.open_source_licenses
 import com.thomaskuenneth.clip4moni.generated.resources.repair
+import com.thomaskuenneth.clip4moni.generated.resources.replace
 import com.thomaskuenneth.clip4moni.generated.resources.replace_from
 import com.thomaskuenneth.clip4moni.generated.resources.replace_to
+import com.thomaskuenneth.clip4moni.generated.resources.save
 import com.thomaskuenneth.clip4moni.generated.resources.save_failed
 import com.thomaskuenneth.clip4moni.generated.resources.snippets_directory
 import de.infix.testBalloon.framework.core.TestCompartment
@@ -260,7 +262,7 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
 
     test("every button of the list acts on the selected snippet") {
         val texts = texts(Res.string.edit, Res.string.copy, Res.string.delete)
-        val close = getString(Res.string.ok)
+        val close = getString(Res.string.close)
         val repository = FakeSnippetRepository(first to "a", second to "b")
         val clipboard = FakeClipboardRepository()
         val done = mutableListOf<String>()
@@ -285,7 +287,7 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
     }
 
     test("an entry is edited and saved, and the dialog closes") {
-        val texts = texts(Res.string.description, Res.string.contents, Res.string.ok)
+        val texts = texts(Res.string.description, Res.string.contents, Res.string.save)
         val repository = FakeSnippetRepository(first to "a")
         val done = mutableListOf<String>()
         runComposeUiTest {
@@ -319,7 +321,7 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
     }
 
     test("a new or existing entry can be saved only with a description and contents") {
-        val texts = texts(Res.string.description, Res.string.contents, Res.string.ok)
+        val texts = texts(Res.string.description, Res.string.contents, Res.string.save)
         for (snippet in listOf(null, first)) {
             val repository = FakeSnippetRepository(first to "a")
             runComposeUiTest {
@@ -344,7 +346,7 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
     test("an entry cannot be saved before its contents are loaded") {
         val description = getString(Res.string.description)
         val contents = getString(Res.string.contents)
-        val ok = getString(Res.string.ok)
+        val save = getString(Res.string.save)
         val stored = FakeSnippetRepository(first to "a")
         val loading = object : SnippetRepository by stored {
             override suspend fun readContents(snippet: Snippet): String = awaitCancellation()
@@ -352,7 +354,7 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
         runComposeUiTest {
             show { EntryDialog(EntryViewModel(loading, first), onClose = {}) }
 
-            button(ok).assertIsNotEnabled()
+            button(save).assertIsNotEnabled()
             onNodeWithText(contents).assertIsNotEnabled()
             field(description).performTextReplacement("Renamed")
             field(description).performKeyInput { pressKey(Key.Enter) }
@@ -383,7 +385,10 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
     }
 
     test("everything fits into the two small dialogs") {
-        val texts = texts(Res.string.bring_to_front, Res.string.replace_to, Res.string.ok, Res.string.invalid_replacement)
+        val texts = texts(
+            Res.string.bring_to_front, Res.string.replace_to, Res.string.save,
+            Res.string.invalid_replacement, Res.string.replace,
+        )
         val settings = SettingsViewModel(
             FakeSettingsRepository(Settings("/snippets", bringToFront = true)),
             FakeSnippetRepository(), FakeDirectoryChooser(null), isMac = true,
@@ -395,7 +400,7 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
         }
         val dialogs = listOf<Pair<List<String>, @Composable () -> Unit>>(
             listOf(texts[0], texts[2]) to { SettingsDialog(settings, onClose = {}) },
-            listOf(texts[1], texts[3], texts[2]) to { ReplaceDialog(replace, onReplaced = {}, onClose = {}) },
+            listOf(texts[1], texts[3], texts[4]) to { ReplaceDialog(replace, onReplaced = {}, onClose = {}) },
         )
         for ((labels, dialog) in dialogs) {
             runComposeUiTest {
@@ -408,8 +413,8 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
                 waitForIdle()
 
                 assertEquals(unconstrained, bounds().map { it.height })
-                val (lastControl, okButton) = bounds().takeLast(2)
-                assertTrue(lastControl.bottom <= okButton.top)
+                val (lastControl, confirmButton) = bounds().takeLast(2)
+                assertTrue(lastControl.bottom <= confirmButton.top)
             }
         }
     }
@@ -439,7 +444,7 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
     }
 
     test("an entry that cannot be saved keeps the dialog open with a message") {
-        val texts = texts(Res.string.ok, Res.string.save_failed, Res.string.description)
+        val texts = texts(Res.string.save, Res.string.save_failed, Res.string.description)
         val done = mutableListOf<String>()
         runComposeUiTest {
             val viewModel = EntryViewModel(FakeSnippetRepository().apply { canSave = false }, snippet = null, "text")
@@ -467,7 +472,7 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
     }
 
     test("the settings are chosen, repaired and saved") {
-        val texts = texts(Res.string.choose, Res.string.repair, Res.string.bring_to_front, Res.string.ok)
+        val texts = texts(Res.string.choose, Res.string.repair, Res.string.bring_to_front, Res.string.save)
         val settings = FakeSettingsRepository(Settings("/snippets", bringToFront = true))
         val snippets = FakeSnippetRepository()
         val done = mutableListOf<String>()
@@ -488,7 +493,7 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
     }
 
     test("the settings can be saved only while the snippets folder is readable") {
-        val texts = texts(Res.string.snippets_directory, Res.string.ok, Res.string.choose)
+        val texts = texts(Res.string.snippets_directory, Res.string.save, Res.string.choose)
         val stored = Settings("/gone", bringToFront = true)
         val settings = FakeSettingsRepository(stored).apply { unreadableDirectories = setOf("/gone", "") }
         runComposeUiTest {
@@ -545,7 +550,7 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
 
     test("replacing names the wrong field and then hands over the new text") {
         val texts = texts(
-            Res.string.replace_from, Res.string.replace_to, Res.string.ok,
+            Res.string.replace_from, Res.string.replace_to, Res.string.replace,
             Res.string.invalid_expression, Res.string.invalid_replacement,
         )
         val replaced = mutableListOf<String>()
@@ -565,6 +570,26 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
             field(texts[1]).performTextReplacement("Sun")
             field(texts[1]).performKeyInput { pressKey(Key.Enter) }
             assertEquals(listOf("Sunday"), replaced)
+        }
+    }
+
+    test("the dialogs that only show something are closed with their button") {
+        val close = getString(Res.string.close)
+        val about = AboutUiState(SystemInfo("1.2.3", "21", "Vendor", "macOS", "1 \u00d7 1"))
+        val dialogs = listOf<@Composable (() -> Unit) -> Unit>(
+            { onClose -> ShowContentsDialog(ShowContentsViewModel("text"), onClose) },
+            { onClose -> AboutDialog(about, onShowLicenses = {}, onClose) },
+            { onClose -> LicensesDialog(onClose) },
+        )
+        for (dialog in dialogs) {
+            var closed = 0
+            runComposeUiTest {
+                show { dialog { closed++ } }
+
+                button(close).performClick()
+
+                assertEquals(1, closed)
+            }
         }
     }
 

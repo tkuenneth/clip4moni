@@ -52,9 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.thomaskuenneth.clip4moni.generated.resources.Res
-import com.thomaskuenneth.clip4moni.generated.resources.cancel
-import com.thomaskuenneth.clip4moni.generated.resources.ok
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -102,16 +100,16 @@ fun DialogLayout(
 }
 
 @Composable
-fun OkButton(onClick: () -> Unit, enabled: Boolean = true) {
+fun ConfirmButton(label: StringResource, onClick: () -> Unit, enabled: Boolean = true) {
     Button(onClick = onClick, shapes = ButtonDefaults.shapes(), enabled = enabled) {
-        Text(stringResource(Res.string.ok))
+        Text(stringResource(label))
     }
 }
 
 @Composable
-fun CancelButton(onClick: () -> Unit) {
+fun DismissButton(label: StringResource, onClick: () -> Unit) {
     TextButton(onClick = onClick, shapes = ButtonDefaults.shapes()) {
-        Text(stringResource(Res.string.cancel))
+        Text(stringResource(label))
     }
 }
 

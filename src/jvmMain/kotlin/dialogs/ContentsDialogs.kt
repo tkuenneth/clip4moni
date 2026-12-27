@@ -44,9 +44,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thomaskuenneth.clip4moni.generated.resources.Res
+import com.thomaskuenneth.clip4moni.generated.resources.cancel
+import com.thomaskuenneth.clip4moni.generated.resources.close
 import com.thomaskuenneth.clip4moni.generated.resources.decode
 import com.thomaskuenneth.clip4moni.generated.resources.invalid_expression
 import com.thomaskuenneth.clip4moni.generated.resources.invalid_replacement
+import com.thomaskuenneth.clip4moni.generated.resources.replace
 import com.thomaskuenneth.clip4moni.generated.resources.replace_from
 import com.thomaskuenneth.clip4moni.generated.resources.replace_to
 import org.jetbrains.compose.resources.StringResource
@@ -64,7 +67,7 @@ private fun ShowContentsContent(
     onDecodedChange: (Boolean) -> Unit = {},
     onClose: () -> Unit = {},
 ) {
-    DialogLayout(buttons = { OkButton(onClick = onClose) }) {
+    DialogLayout(buttons = { DismissButton(Res.string.close, onClick = onClose) }) {
         LabeledCheckbox(
             label = stringResource(Res.string.decode),
             checked = uiState.isDecoded,
@@ -105,8 +108,8 @@ private fun ReplaceContent(
 ) {
     DialogLayout(
         buttons = {
-            CancelButton(onClick = onCancel)
-            OkButton(onClick = onReplace)
+            DismissButton(Res.string.cancel, onClick = onCancel)
+            ConfirmButton(Res.string.replace, onClick = onReplace)
         },
     ) {
         ReplaceField(

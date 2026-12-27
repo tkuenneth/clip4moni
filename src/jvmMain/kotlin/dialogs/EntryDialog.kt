@@ -48,8 +48,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thomaskuenneth.clip4moni.PluginManager
 import com.thomaskuenneth.clip4moni.generated.resources.Res
+import com.thomaskuenneth.clip4moni.generated.resources.cancel
 import com.thomaskuenneth.clip4moni.generated.resources.contents
 import com.thomaskuenneth.clip4moni.generated.resources.description
+import com.thomaskuenneth.clip4moni.generated.resources.save
 import com.thomaskuenneth.clip4moni.generated.resources.save_failed
 import org.jetbrains.compose.resources.stringResource
 
@@ -81,8 +83,8 @@ private fun EntryContent(
 ) {
     DialogLayout(
         buttons = {
-            CancelButton(onClick = onCancel)
-            OkButton(onClick = onSave, enabled = canSave)
+            DismissButton(Res.string.cancel, onClick = onCancel)
+            ConfirmButton(Res.string.save, onClick = onSave, enabled = canSave)
         },
     ) {
         OutlinedTextField(

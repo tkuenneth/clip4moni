@@ -13,7 +13,7 @@
     <string name="settings">Einstellungen</string>
     <string name="snippets_directory">Textschnipsel-Verzeichnis</string>
     <string name="choose">Auswählen</string>
-    <string name="repair">Reparieren</string>
+    <string name="repair">Neu aufbauen</string>
     <string name="bring_to_front">Fenster in den Vordergrund bringen</string>
     <string name="show_contents">Inhalt anzeigen</string>
     <string name="decode">Escape-Sequenzen dekodieren</string>
@@ -22,7 +22,8 @@
     <string name="replace_to">Durch</string>
     <string name="about">Über Clip4Moni</string>
     <string name="open_source_licenses">Open-Source-Lizenzen</string>
-    <string name="ok">OK</string>
+    <string name="save">Speichern</string>
+    <string name="close">Schließen</string>
     <string name="cancel">Abbrechen</string>
     <string name="save_failed">Der Eintrag konnte nicht gespeichert werden</string>
     <string name="invalid_expression">Kein gültiger regulärer Ausdruck</string>

@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thomaskuenneth.clip4moni.Snippet
 import com.thomaskuenneth.clip4moni.generated.resources.Res
+import com.thomaskuenneth.clip4moni.generated.resources.close
 import com.thomaskuenneth.clip4moni.generated.resources.copy
 import com.thomaskuenneth.clip4moni.generated.resources.delete
 import com.thomaskuenneth.clip4moni.generated.resources.edit
@@ -100,7 +101,7 @@ private fun SnippetListContent(
     onCopy: (Snippet) -> Unit = {},
     onClose: () -> Unit = {},
 ) {
-    DialogLayout(buttons = { OkButton(onClick = onClose) }) {
+    DialogLayout(buttons = { DismissButton(Res.string.close, onClick = onClose) }) {
         Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             SnippetList(
                 uiState = uiState,

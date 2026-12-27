@@ -40,8 +40,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thomaskuenneth.clip4moni.generated.resources.Res
 import com.thomaskuenneth.clip4moni.generated.resources.bring_to_front
+import com.thomaskuenneth.clip4moni.generated.resources.cancel
 import com.thomaskuenneth.clip4moni.generated.resources.choose
 import com.thomaskuenneth.clip4moni.generated.resources.repair
+import com.thomaskuenneth.clip4moni.generated.resources.save
 import com.thomaskuenneth.clip4moni.generated.resources.snippets_directory
 import org.jetbrains.compose.resources.stringResource
 
@@ -73,8 +75,8 @@ private fun SettingsContent(
     val directoryLabel = stringResource(Res.string.snippets_directory)
     DialogLayout(
         buttons = {
-            CancelButton(onClick = onCancel)
-            OkButton(onClick = onSave, enabled = uiState.canSave)
+            DismissButton(Res.string.cancel, onClick = onCancel)
+            ConfirmButton(Res.string.save, onClick = onSave, enabled = uiState.canSave)
         },
     ) {
         OutlinedTextField(

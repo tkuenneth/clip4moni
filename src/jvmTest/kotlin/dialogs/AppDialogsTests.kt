@@ -36,11 +36,11 @@ import com.thomaskuenneth.clip4moni.data.SettingsRepository
 import com.thomaskuenneth.clip4moni.data.SnippetRepository
 import com.thomaskuenneth.clip4moni.generated.resources.Res
 import com.thomaskuenneth.clip4moni.generated.resources.about
+import com.thomaskuenneth.clip4moni.generated.resources.close
 import com.thomaskuenneth.clip4moni.generated.resources.edit
 import com.thomaskuenneth.clip4moni.generated.resources.edit_entries
 import com.thomaskuenneth.clip4moni.generated.resources.edit_entry
 import com.thomaskuenneth.clip4moni.generated.resources.new_entry
-import com.thomaskuenneth.clip4moni.generated.resources.ok
 import com.thomaskuenneth.clip4moni.generated.resources.open_source_licenses
 import com.thomaskuenneth.clip4moni.generated.resources.replace
 import com.thomaskuenneth.clip4moni.generated.resources.settings
@@ -119,9 +119,9 @@ val AppDialogsTests by testSuite(
         }
     }
 
-    test("the plugins with a dialog open it above the entry, and OK closes only that one") {
+    test("the plugins with a dialog open it above the entry, and its button closes only that one") {
         val titles = listOf(Res.string.new_entry, Res.string.show_contents, Res.string.replace).map { getString(it) }
-        val ok = getString(Res.string.ok)
+        val close = getString(Res.string.close)
         windowTest {
             dialog = AppDialog.NewEntry("text")
             awaitWindows(titles[0])
@@ -129,12 +129,12 @@ val AppDialogsTests by testSuite(
             window(titles[0]).choosePlugin(PluginManager.MI_SHOW_CONTENTS)
             awaitWindows(titles[0], titles[1])
             waitUntil { "text" in window(titles[1]).texts() }
-            window(titles[1]).click(ok)
+            window(titles[1]).click(close)
             awaitWindows(titles[0])
 
             window(titles[0]).choosePlugin(PluginManager.MI_REPLACE)
             awaitWindows(titles[0], titles[2])
-            window(titles[2]).click(ok)
+            window(titles[2]).click(titles[2])
             awaitWindows(titles[0])
         }
     }

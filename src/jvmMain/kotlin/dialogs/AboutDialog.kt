@@ -58,6 +58,7 @@ import com.thomaskuenneth.clip4moni.generated.resources.about_license_name
 import com.thomaskuenneth.clip4moni.generated.resources.about_system
 import com.thomaskuenneth.clip4moni.generated.resources.about_title
 import com.thomaskuenneth.clip4moni.generated.resources.about_warranty
+import com.thomaskuenneth.clip4moni.generated.resources.close
 import com.thomaskuenneth.clip4moni.generated.resources.open_source_licenses
 import com.thomaskuenneth.clip4moni.generated.resources.tray_icon
 import org.jetbrains.compose.resources.painterResource
@@ -75,7 +76,7 @@ fun AboutDialog(uiState: AboutUiState, onShowLicenses: () -> Unit, onClose: () -
             TextButton(onClick = onShowLicenses, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(Res.string.open_source_licenses))
             }
-            OkButton(onClick = onClose)
+            DismissButton(Res.string.close, onClick = onClose)
         },
     ) {
         val scrollState = rememberScrollState()
