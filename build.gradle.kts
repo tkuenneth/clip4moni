@@ -122,6 +122,7 @@ val macExtraPlistKeys: String
 compose.desktop {
     application {
         mainClass = "com.thomaskuenneth.clip4moni.MainKt"
+        javaHome = javaToolchains.launcherFor(java.toolchain).get().metadata.installationPath.asFile.absolutePath
         buildTypes.release.proguard {
             optimize.set(false)
             configurationFiles.from(project.file("proguard-rules.pro"))
