@@ -41,6 +41,7 @@ import org.koin.core.context.startKoin
 private const val PROGRAM_ICON = "/com/thomaskuenneth/clip4moni/graphics/logo.png"
 
 fun main() {
+    System.setProperty("apple.awt.application.appearance", "system")
     if (!isTraySupported) {
         Logger.getLogger("com.thomaskuenneth.clip4moni.Main").log(Level.SEVERE, "system tray not supported")
         exitProcess(1)

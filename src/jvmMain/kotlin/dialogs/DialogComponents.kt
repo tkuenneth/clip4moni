@@ -37,9 +37,8 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -55,13 +54,9 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun Clip4MoniTheme(isDark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = if (isDark) darkColorScheme() else lightColorScheme(),
-        motionScheme = MotionScheme.expressive(),
-    ) {
+    MaterialExpressiveTheme(colorScheme = if (isDark) darkColorScheme() else lightColorScheme()) {
         CompositionLocalProvider(
             LocalContextMenuRepresentation provides
                 if (isDark) DarkDefaultContextMenuRepresentation else LightDefaultContextMenuRepresentation,
