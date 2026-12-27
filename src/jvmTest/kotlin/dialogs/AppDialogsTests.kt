@@ -79,7 +79,7 @@ val AppDialogsTests by testSuite(
     compartment = { TestCompartment.RealTime },
     testConfig = if (GraphicsEnvironment.isHeadless()) TestConfig.disable() else TestConfig,
 ) {
-    test("every dialog opens in a window of its own and Esc closes it") {
+    test("every dialog opens in a window of its own with a fixed size and Esc closes it") {
         val dialogs = listOf(
             AppDialog.SnippetList to Res.string.edit_entries,
             AppDialog.NewEntry("text") to Res.string.new_entry,
@@ -174,8 +174,10 @@ private class WindowTest(val koin: Koin) {
         while (!condition()) delay(INTERVAL)
     }
 
-    suspend fun awaitWindows(vararg titles: String) =
+    suspend fun awaitWindows(vararg titles: String) {
         waitUntil { openWindows().map(ComposeDialog::getTitle).toSet() == titles.toSet() }
+        assertEquals(emptyList(), openWindows().filter { it.isResizable }.map(ComposeDialog::getTitle), "resizable")
+    }
 
     fun window(title: String) = openWindows().single { it.title == title }
 

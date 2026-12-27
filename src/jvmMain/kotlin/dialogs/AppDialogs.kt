@@ -51,8 +51,9 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
+internal val DialogWidth = 560.dp
 private val LargeHeight = 520.dp
-private val SmallHeight = 360.dp
+internal val SmallHeight = 360.dp
 
 @Composable
 fun AppDialogs(dialog: AppDialog?, onReplaced: (String) -> Unit, onClose: () -> Unit) {
@@ -126,11 +127,12 @@ private fun AppDialogWindow(title: StringResource, height: Dp, onClose: () -> Un
         onCloseRequest = onClose,
         state = rememberDialogState(
             position = WindowPosition(Alignment.Center),
-            width = 560.dp,
+            width = DialogWidth,
             height = height,
         ),
         title = stringResource(title),
         icon = painterResource(Res.drawable.tray_icon),
+        resizable = false,
         onKeyEvent = { event ->
             (event.type == KeyEventType.KeyDown && event.key == Key.Escape).also { if (it) onClose() }
         },

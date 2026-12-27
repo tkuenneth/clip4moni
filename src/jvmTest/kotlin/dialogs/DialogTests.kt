@@ -20,12 +20,19 @@
  */
 package com.thomaskuenneth.clip4moni.dialogs
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalUriHandler
@@ -42,6 +49,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -57,6 +65,8 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import com.thomaskuenneth.clip4moni.Messages
 import com.thomaskuenneth.clip4moni.Snippet
 import com.thomaskuenneth.clip4moni.SystemInfo
@@ -87,6 +97,7 @@ import com.thomaskuenneth.clip4moni.generated.resources.snippets_directory
 import de.infix.testBalloon.framework.core.TestCompartment
 import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.awaitCancellation
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -216,6 +227,38 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
                 mapOf(true to darkColorScheme().surface, false to lightColorScheme().surface),
                 surfaces.toMap(),
             )
+        }
+    }
+
+    test("everything fits into the two small dialogs") {
+        val texts = texts(Res.string.bring_to_front, Res.string.replace_to, Res.string.ok, Res.string.invalid_replacement)
+        val settings = SettingsViewModel(
+            FakeSettingsRepository(Settings("/snippets", bringToFront = true)),
+            FakeSnippetRepository(), FakeDirectoryChooser(null), isMac = true,
+        )
+        val replace = ReplaceViewModel("Monday").apply {
+            expression.setTextAndPlaceCursorAtEnd("Mon")
+            replacement.setTextAndPlaceCursorAtEnd("$1")
+            replace()
+        }
+        val dialogs = listOf<Pair<List<String>, @Composable () -> Unit>>(
+            listOf(texts[0], texts[2]) to { SettingsDialog(settings, onClose = {}) },
+            listOf(texts[1], texts[3], texts[2]) to { ReplaceDialog(replace, onReplaced = {}, onClose = {}) },
+        )
+        for ((labels, dialog) in dialogs) {
+            runComposeUiTest {
+                var height by mutableStateOf(SmallHeight * 2)
+                show { Box(Modifier.size(DialogWidth, height)) { dialog() } }
+                fun bounds() = labels.map { onNodeWithText(it).getUnclippedBoundsInRoot() }
+                val unconstrained = bounds().map { it.height }
+
+                height = SmallHeight - TitleBarHeight
+                waitForIdle()
+
+                assertEquals(unconstrained, bounds().map { it.height })
+                val (lastControl, okButton) = bounds().takeLast(2)
+                assertTrue(lastControl.bottom <= okButton.top)
+            }
         }
     }
 
@@ -374,6 +417,8 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
         }
     }
 }
+
+private val TitleBarHeight = 40.dp
 
 private fun listViewModel() =
     SnippetListViewModel(FakeSnippetRepository(first to "a", second to "b"), FakeClipboardRepository())
