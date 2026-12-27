@@ -60,6 +60,7 @@ fun EntryDialog(viewModel: EntryViewModel, onClose: () -> Unit) {
     SideEffect(uiState.isSaved) { if (uiState.isSaved) onClose() }
     EntryContent(
         uiState = uiState,
+        canSave = viewModel.canSave,
         description = viewModel.description,
         contents = viewModel.contents,
         onPlugin = viewModel::applyPlugin,
@@ -71,6 +72,7 @@ fun EntryDialog(viewModel: EntryViewModel, onClose: () -> Unit) {
 @Composable
 private fun EntryContent(
     uiState: EntryUiState,
+    canSave: Boolean,
     description: TextFieldState,
     contents: TextFieldState,
     onPlugin: (String) -> Unit = {},
@@ -80,7 +82,7 @@ private fun EntryContent(
     DialogLayout(
         buttons = {
             CancelButton(onClick = onCancel)
-            OkButton(onClick = onSave, enabled = !uiState.isLoading)
+            OkButton(onClick = onSave, enabled = canSave)
         },
     ) {
         OutlinedTextField(
@@ -88,7 +90,7 @@ private fun EntryContent(
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(Res.string.description)) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            onKeyboardAction = { if (!uiState.isLoading) onSave() },
+            onKeyboardAction = { if (canSave) onSave() },
             lineLimits = TextFieldLineLimits.SingleLine,
         )
         ContentsField(contents = contents, enabled = !uiState.isLoading, onPlugin = onPlugin)
@@ -130,7 +132,8 @@ private const val PREVIEW_CONTENTS =
 @Composable
 internal fun EntryPreview() = Clip4MoniTheme(isDark = false) {
     EntryContent(
-        uiState = EntryUiState(isNew = false, isLoading = false),
+        uiState = EntryUiState(isLoading = false),
+        canSave = true,
         description = TextFieldState("Abwesenheitsnotiz"),
         contents = TextFieldState(PREVIEW_CONTENTS),
     )
@@ -140,8 +143,9 @@ internal fun EntryPreview() = Clip4MoniTheme(isDark = false) {
 @Composable
 internal fun EntrySaveFailedPreview() = Clip4MoniTheme(isDark = true) {
     EntryContent(
-        uiState = EntryUiState(isNew = true, isLoading = false, saveFailed = true),
-        description = TextFieldState(),
+        uiState = EntryUiState(isLoading = false, saveFailed = true),
+        canSave = true,
+        description = TextFieldState("Abwesenheitsnotiz"),
         contents = TextFieldState(PREVIEW_CONTENTS),
     )
 }

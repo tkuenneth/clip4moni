@@ -136,7 +136,6 @@ val DialogViewModelTests by testSuite(
             val repository = FakeSnippetRepository()
             val viewModel = EntryViewModel(repository, snippet = null, clipboardText = "copied", now = { 42 })
             viewModel.initialize()
-            assertTrue(viewModel.uiState.value.isNew)
             assertFalse(viewModel.uiState.value.isLoading)
 
             viewModel.description.edit { append("Title") }

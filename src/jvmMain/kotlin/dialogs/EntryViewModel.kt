@@ -22,6 +22,8 @@ package com.thomaskuenneth.clip4moni.dialogs
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.computedStateOf
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.thomaskuenneth.clip4moni.PluginManager
@@ -36,7 +38,6 @@ import kotlinx.coroutines.launch
 enum class ContentsDialog { Show, Replace }
 
 data class EntryUiState(
-    val isNew: Boolean,
     val isLoading: Boolean,
     val saveFailed: Boolean = false,
     val isSaved: Boolean = false,
@@ -53,9 +54,11 @@ class EntryViewModel(
     val description = TextFieldState(snippet?.title.orEmpty())
     val contents = TextFieldState(if (snippet == null) clipboardText else "")
 
+    val canSave by computedStateOf { description.text.isNotEmpty() && contents.text.isNotEmpty() }
+
     private val fileName = snippet?.fileName ?: now().toString()
 
-    private val _uiState = MutableStateFlow(EntryUiState(isNew = snippet == null, isLoading = snippet != null))
+    private val _uiState = MutableStateFlow(EntryUiState(isLoading = snippet != null))
     val uiState: StateFlow<EntryUiState> = _uiState.asStateFlow()
 
     private var initializeCalled = false

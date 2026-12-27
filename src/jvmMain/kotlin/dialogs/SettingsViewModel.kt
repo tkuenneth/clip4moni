@@ -61,6 +61,7 @@ class SettingsViewModel(
             isBringToFrontAvailable = isMac,
         )
     )
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<SettingsUiState> = combine(
         _uiState,

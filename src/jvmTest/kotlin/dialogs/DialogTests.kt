@@ -189,6 +189,29 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
         }
     }
 
+    test("a new or existing entry can be saved only with a description and contents") {
+        val texts = texts(Res.string.description, Res.string.contents, Res.string.ok)
+        for (snippet in listOf(null, first)) {
+            val repository = FakeSnippetRepository(first to "a")
+            runComposeUiTest {
+                show { EntryDialog(EntryViewModel(repository, snippet, clipboardText = "text"), onClose = {}) }
+
+                for ((description, contents) in listOf("" to "text", "Title" to "", "" to "")) {
+                    field(texts[1]).performTextReplacement(contents)
+                    field(texts[0]).performTextReplacement(description)
+                    button(texts[2]).assertIsNotEnabled()
+                    field(texts[0]).performKeyInput { pressKey(Key.Enter) }
+                    waitForIdle()
+                    assertEquals(listOf(first), repository.snippets.value)
+                }
+
+                field(texts[0]).performTextReplacement("Title")
+                field(texts[1]).performTextReplacement("text")
+                button(texts[2]).assertIsEnabled()
+            }
+        }
+    }
+
     test("an entry cannot be saved before its contents are loaded") {
         val description = getString(Res.string.description)
         val contents = getString(Res.string.contents)
@@ -287,11 +310,12 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
     }
 
     test("an entry that cannot be saved keeps the dialog open with a message") {
-        val texts = texts(Res.string.ok, Res.string.save_failed)
+        val texts = texts(Res.string.ok, Res.string.save_failed, Res.string.description)
         val done = mutableListOf<String>()
         runComposeUiTest {
-            val viewModel = EntryViewModel(FakeSnippetRepository().apply { canSave = false }, snippet = null)
+            val viewModel = EntryViewModel(FakeSnippetRepository().apply { canSave = false }, snippet = null, "text")
             show { EntryDialog(viewModel, onClose = { done += "closed" }) }
+            field(texts[2]).performTextReplacement("Title")
 
             button(texts[0]).performClick()
 

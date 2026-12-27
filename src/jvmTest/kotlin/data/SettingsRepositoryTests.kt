@@ -24,12 +24,18 @@ import de.infix.testBalloon.framework.core.testSuite
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 
 private const val DEFAULT_DIRECTORY = "/default"
 
+@OptIn(ExperimentalCoroutinesApi::class)
 val SettingsRepositoryTests by testSuite {
     test("without stored values the defaults apply") {
         assertEquals(Settings(DEFAULT_DIRECTORY, bringToFront = true), repository(InMemoryPreferences()).settings.value)
@@ -69,6 +75,16 @@ val SettingsRepositoryTests by testSuite {
             }
         } finally {
             directory.deleteRecursively()
+        }
+    }
+
+    test("the folder is checked on the dispatcher for files") {
+        runTest {
+            val repository = repository(InMemoryPreferences(), StandardTestDispatcher(testScheduler))
+            val check = async(UnconfinedTestDispatcher(testScheduler)) { repository.isReadableDirectory("/") }
+            assertFalse(check.isCompleted)
+
+            assertTrue(check.await())
         }
     }
 }
