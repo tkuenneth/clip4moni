@@ -140,7 +140,7 @@ val AppDialogsTests by testSuite(
         }
     }
 
-    test("About shows the version and build number the app is packaged with") {
+    test("About opens with the height its content needs and the version the app is packaged with") {
         val about = getString(Res.string.about)
         val packaged = File("src/jvmMain/resources/version.properties").reader().use { Properties().apply { load(it) } }
         val version = "${packaged.getProperty("VERSION")} (${packaged.getProperty("BUILD_VERSION")})"
@@ -149,6 +149,7 @@ val AppDialogsTests by testSuite(
             awaitWindows(about)
 
             waitUntil { version in window(about).texts() }
+            assertEquals(AboutHeight.value.toInt(), window(about).height)
         }
     }
 

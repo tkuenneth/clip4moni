@@ -84,7 +84,11 @@ fun AboutDialog(uiState: AboutUiState, onShowLicenses: () -> Unit, onClose: () -
                     contentDescription = null,
                     modifier = Modifier.size(72.dp),
                 )
-                Text("${systemInfo.appVersion} (${systemInfo.appBuildVersion})")
+                Text(
+                    text = "${systemInfo.appVersion} (${systemInfo.appBuildVersion})",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
                 SecondaryText(AnnotatedString(stringResource(Res.string.about_copyright)))
                 val license = stringResource(Res.string.about_license_name)
                 SecondaryText(linkTo(stringResource(Res.string.about_license, license), license, LICENSE_URL))
@@ -146,7 +150,7 @@ private fun linkTo(text: String, link: String, url: String): AnnotatedString {
     }
 }
 
-@Preview(widthDp = 560, heightDp = 480)
+@Preview(widthDp = 560, heightDp = 500)
 @Composable
 internal fun AboutPreview() = Clip4MoniTheme(isDark = false) {
     AboutDialog(

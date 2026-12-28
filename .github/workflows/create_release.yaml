@@ -149,7 +149,7 @@ jobs:
             name: clip4moni_macos.zip
 
     create-release:
-        runs-on: macos-latest
+        runs-on: ubuntu-latest
         needs: [resolve-version, create-windows-installer, create-macos-installer]
         permissions:
           contents: write

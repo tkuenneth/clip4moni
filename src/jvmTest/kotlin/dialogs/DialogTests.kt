@@ -55,6 +55,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -589,10 +590,9 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
 
     test("the dialogs that only show something are closed with their button") {
         val close = getString(Res.string.close)
-        val about = AboutUiState(SystemInfo("1.2.3", "2026010101", "21", "Vendor", "macOS", "1 \u00d7 1"))
         val dialogs = listOf<@Composable (() -> Unit) -> Unit>(
             { onClose -> ShowContentsDialog(ShowContentsViewModel("text"), onClose) },
-            { onClose -> AboutDialog(about, onShowLicenses = {}, onClose) },
+            { onClose -> AboutDialog(aboutUiState, onShowLicenses = {}, onClose) },
             { onClose -> LicensesDialog(onClose) },
         )
         for (dialog in dialogs) {
@@ -607,6 +607,20 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
         }
     }
 
+    test("everything in About is visible without scrolling") {
+        runComposeUiTest {
+            show {
+                Box(Modifier.size(DialogWidth, AboutHeight - TitleBarHeight)) {
+                    AboutDialog(aboutUiState, onShowLicenses = {}, onClose = {})
+                }
+            }
+
+            val content = onNode(hasScrollAction()).fetchSemanticsNode().config
+
+            assertEquals(0f, content[SemanticsProperties.VerticalScrollAxisRange].maxValue())
+        }
+    }
+
     test("About shows the version, and its links lead where they say") {
         val license = getString(Res.string.about_license, getString(Res.string.about_license_name))
         val texts = texts(Res.string.open_source_licenses, Res.string.source_code, Res.string.email)
@@ -617,8 +631,7 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
                     opened += uri
                 }
             }) {
-                val uiState = AboutUiState(SystemInfo("1.2.3", "2026010101", "21", "Vendor", "macOS", "1 \u00d7 1"))
-                AboutDialog(uiState, onShowLicenses = { opened += "licenses" }, onClose = {})
+                AboutDialog(aboutUiState, onShowLicenses = { opened += "licenses" }, onClose = {})
             }
             onNodeWithText("1.2.3 (2026010101)").assertIsDisplayed()
             onNodeWithText("21 (Vendor)", substring = true).assertIsDisplayed()
@@ -632,6 +645,8 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
 }
 
 private val TitleBarHeight = 40.dp
+private val aboutUiState =
+    AboutUiState(SystemInfo("1.2.3", "2026010101", "21", "Vendor", "macOS", "1 \u00d7 1"))
 private const val FRAMES = 10
 private const val DRAG_STEPS = 8
 private const val FLING_STEPS = 3

@@ -53,6 +53,7 @@ import org.koin.core.parameter.parametersOf
 
 internal val DialogWidth = 560.dp
 private val LargeHeight = 520.dp
+internal val AboutHeight = 540.dp
 internal val SmallHeight = 360.dp
 
 @Composable
@@ -109,7 +110,7 @@ private fun ReplaceWindow(contents: String, onReplaced: (String) -> Unit, onClos
     }
 
 @Composable
-private fun AboutWindow(onClose: () -> Unit) = AppDialogWindow(Res.string.about, LargeHeight, onClose) {
+private fun AboutWindow(onClose: () -> Unit) = AppDialogWindow(Res.string.about, AboutHeight, onClose) {
     val viewModel = koinViewModel<AboutViewModel>()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     AboutDialog(uiState = uiState, onShowLicenses = { viewModel.showLicenses(true) }, onClose = onClose)
