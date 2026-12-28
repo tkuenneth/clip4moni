@@ -172,5 +172,5 @@ jobs:
           run: |
             gh release create "$TAG" clip4moni_windows.zip clip4moni_macos.zip \
               --title "Clip4Moni $VERSION" \
-              --notes "" \
+              --notes-file whatsnew.md \
               --target "$GITHUB_SHA"
