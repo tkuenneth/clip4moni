@@ -21,10 +21,12 @@
 package com.thomaskuenneth.clip4moni
 
 import com.thomaskuenneth.clip4moni.data.ClipboardRepository
+import com.thomaskuenneth.clip4moni.data.DefaultMailApp
 import com.thomaskuenneth.clip4moni.data.DirectoryChooser
 import com.thomaskuenneth.clip4moni.data.FileSnippetRepository
 import com.thomaskuenneth.clip4moni.data.ForegroundApp
 import com.thomaskuenneth.clip4moni.data.MacForegroundApp
+import com.thomaskuenneth.clip4moni.data.MailApp
 import com.thomaskuenneth.clip4moni.data.NativeDirectoryChooser
 import com.thomaskuenneth.clip4moni.data.PreferencesSettingsRepository
 import com.thomaskuenneth.clip4moni.data.SettingsRepository
@@ -68,6 +70,7 @@ val appModule = module {
         if (Helper.isMacOSX()) MacForegroundApp(get(), Dispatchers.IO) else UnmanagedForegroundApp
     }
     single<DirectoryChooser> { NativeDirectoryChooser() }
+    single<MailApp> { DefaultMailApp() }
     single {
         TrayViewModel(
             snippetRepository = get(),

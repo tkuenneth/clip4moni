@@ -32,6 +32,7 @@ import com.thomaskuenneth.clip4moni.Snippet
 import com.thomaskuenneth.clip4moni.TrayViewModel
 import com.thomaskuenneth.clip4moni.appModule
 import com.thomaskuenneth.clip4moni.data.InMemoryPreferences
+import com.thomaskuenneth.clip4moni.data.MailApp
 import com.thomaskuenneth.clip4moni.data.SettingsRepository
 import com.thomaskuenneth.clip4moni.data.SnippetRepository
 import com.thomaskuenneth.clip4moni.generated.resources.Res
@@ -40,6 +41,7 @@ import com.thomaskuenneth.clip4moni.generated.resources.close
 import com.thomaskuenneth.clip4moni.generated.resources.edit
 import com.thomaskuenneth.clip4moni.generated.resources.edit_entries
 import com.thomaskuenneth.clip4moni.generated.resources.edit_entry
+import com.thomaskuenneth.clip4moni.generated.resources.email
 import com.thomaskuenneth.clip4moni.generated.resources.new_entry
 import com.thomaskuenneth.clip4moni.generated.resources.open_source_licenses
 import com.thomaskuenneth.clip4moni.generated.resources.replace
@@ -55,7 +57,9 @@ import java.awt.Window
 import java.awt.event.InputEvent
 import java.awt.event.KeyEvent
 import java.awt.event.MouseEvent
+import java.net.URI
 import java.nio.file.Files
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.prefs.Preferences
 import javax.accessibility.AccessibleContext
 import javax.accessibility.AccessibleText
@@ -154,6 +158,20 @@ val AppDialogsTests by testSuite(
         }
     }
 
+    test("the e-mail button of About opens the mail app") {
+        val about = getString(Res.string.about)
+        val email = getString(Res.string.email)
+        windowTest {
+            dialog = AppDialog.About
+            awaitWindows(about)
+
+            window(about).click(email)
+
+            waitUntil { mails.isNotEmpty() }
+            assertEquals(listOf(URI("mailto:$MAIL_ADDRESS")), mails)
+        }
+    }
+
     test("the tray menu starts with the snippets of the stored folder") {
         windowTest {
             snippets.save(Snippet("Title", "1"), "text")
@@ -166,7 +184,7 @@ val AppDialogsTests by testSuite(
 private val TIMEOUT = 10.seconds
 private val INTERVAL = 50.milliseconds
 
-private class WindowTest(val koin: Koin) {
+private class WindowTest(val koin: Koin, val mails: List<URI>) {
     var dialog by mutableStateOf<AppDialog?>(null)
     val snippets: SnippetRepository = koin.get()
 
@@ -194,13 +212,16 @@ private class WindowTest(val koin: Koin) {
 
 private fun windowTest(block: suspend WindowTest.() -> Unit) = runBlocking {
     val directory = Files.createTempDirectory("clip4moni").toFile()
-    val koinApplication = koinApplication {
-        modules(appModule, module { single<Preferences> { InMemoryPreferences() } })
+    val mails = CopyOnWriteArrayList<URI>()
+    val replacements = module {
+        single<Preferences> { InMemoryPreferences() }
+        single<MailApp> { MailApp { mails += it } }
     }
+    val koinApplication = koinApplication { modules(appModule, replacements) }
     val koin = koinApplication.koin
     val settings = koin.get<SettingsRepository>()
     settings.save(settings.settings.value.copy(snippetsDirectory = directory.path))
-    val windowTest = WindowTest(koin)
+    val windowTest = WindowTest(koin, mails)
     val application = launchApplication {
         LaunchedEffect(Unit) { awaitCancellation() }
         KoinIsolatedContext(koinApplication) {

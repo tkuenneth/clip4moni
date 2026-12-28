@@ -28,10 +28,15 @@
     <string name="save_failed">Der Eintrag konnte nicht gespeichert werden</string>
     <string name="invalid_expression">Kein gültiger regulärer Ausdruck</string>
     <string name="invalid_replacement">Kein gültiger Ersetzungstext</string>
-    <string name="about_title">Clip4Moni %1$s</string>
-    <string name="about_author">written by Thomas Künneth</string>
-    <string name="about_system">Java version: %1$s (%2$s)\nOperating system: %3$s\nScreen resolution: %4$s</string>
-    <string name="about_license">This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License version 2 as published by the Free Software Foundation.</string>
-    <string name="about_warranty">This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.</string>
+    <string name="app_name">Clip4Moni</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_copyright">Copyright © 2008-2026 Thomas Künneth</string>
+    <string name="about_license">Clip4Moni ist freie Software unter der %1$s, Version 2, ohne jede Gewährleistung.</string>
     <string name="about_license_name">GNU General Public License</string>
+    <string name="about_icons">Nutzt Material Symbols-Icons (Apache-Lizenz 2.0).</string>
+    <string name="source_code">Quellcode</string>
+    <string name="email">E-Mail</string>
+    <string name="about_system">Java: %1$s (%2$s)
+Betriebssystem: %3$s
+Bildschirm: %4$s</string>
 </resources>

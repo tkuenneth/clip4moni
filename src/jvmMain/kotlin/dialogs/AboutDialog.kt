@@ -38,29 +38,37 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.thomaskuenneth.clip4moni.SystemInfo
 import com.thomaskuenneth.clip4moni.generated.resources.Res
-import com.thomaskuenneth.clip4moni.generated.resources.about_author
+import com.thomaskuenneth.clip4moni.generated.resources.about_copyright
+import com.thomaskuenneth.clip4moni.generated.resources.about_icons
 import com.thomaskuenneth.clip4moni.generated.resources.about_license
 import com.thomaskuenneth.clip4moni.generated.resources.about_license_name
 import com.thomaskuenneth.clip4moni.generated.resources.about_system
-import com.thomaskuenneth.clip4moni.generated.resources.about_title
-import com.thomaskuenneth.clip4moni.generated.resources.about_warranty
+import com.thomaskuenneth.clip4moni.generated.resources.about_version
+import com.thomaskuenneth.clip4moni.generated.resources.app_name
 import com.thomaskuenneth.clip4moni.generated.resources.close
+import com.thomaskuenneth.clip4moni.generated.resources.email
 import com.thomaskuenneth.clip4moni.generated.resources.open_source_licenses
+import com.thomaskuenneth.clip4moni.generated.resources.source_code
 import com.thomaskuenneth.clip4moni.generated.resources.tray_icon
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -71,52 +79,44 @@ const val LICENSE_URL = "https://www.gnu.org/licenses/old-licenses/gpl-2.0-stand
 @Composable
 fun AboutDialog(uiState: AboutUiState, onShowLicenses: () -> Unit, onClose: () -> Unit) {
     val systemInfo = uiState.systemInfo
+    val scrollState = rememberScrollState()
     DialogLayout(buttons = { DismissButton(Res.string.close, onClick = onClose) }) {
-        val scrollState = rememberScrollState()
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(end = 16.dp).verticalScroll(scrollState),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).verticalScroll(scrollState),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Image(
-                        painter = painterResource(Res.drawable.tray_icon),
-                        contentDescription = null,
-                        modifier = Modifier.size(72.dp),
-                    )
-                    Column {
-                        Text(
-                            text = stringResource(Res.string.about_title, systemInfo.appVersion),
-                            style = MaterialTheme.typography.headlineSmall,
-                        )
-                        Text(stringResource(Res.string.about_author))
-                    }
-                }
-                Text(
-                    stringResource(
-                        Res.string.about_system,
-                        systemInfo.javaVersion,
-                        systemInfo.javaVendor,
-                        systemInfo.operatingSystem,
-                        systemInfo.screenResolution,
-                    )
+                Image(
+                    painter = painterResource(Res.drawable.tray_icon),
+                    contentDescription = null,
+                    modifier = Modifier.size(72.dp),
                 )
-                Column {
-                    Text(linkTo(SOURCE_CODE_URL, SOURCE_CODE_URL, SOURCE_CODE_URL))
-                    Text(linkTo(MAIL_ADDRESS, MAIL_ADDRESS, "mailto:$MAIL_ADDRESS"))
-                }
+                Text(text = stringResource(Res.string.app_name), style = MaterialTheme.typography.headlineSmall)
+                SecondaryText(
+                    text = AnnotatedString(stringResource(Res.string.about_version, systemInfo.appVersion)),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                SecondaryText(AnnotatedString(stringResource(Res.string.about_copyright)))
+                val license = stringResource(Res.string.about_license_name)
+                SecondaryText(linkTo(stringResource(Res.string.about_license, license), license, LICENSE_URL))
+                SecondaryText(AnnotatedString(stringResource(Res.string.about_icons)))
                 FilledTonalButton(onClick = onShowLicenses, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(Res.string.open_source_licenses))
                 }
-                Text(stringResource(Res.string.about_license))
-                Text(
-                    linkTo(
-                        text = stringResource(Res.string.about_warranty),
-                        link = stringResource(Res.string.about_license_name),
-                        url = LICENSE_URL,
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LinkButton(Res.string.source_code, SOURCE_CODE_URL)
+                    LinkButton(Res.string.email, "mailto:$MAIL_ADDRESS")
+                }
+                SecondaryText(
+                    AnnotatedString(
+                        stringResource(
+                            Res.string.about_system,
+                            systemInfo.javaVersion,
+                            systemInfo.javaVendor,
+                            systemInfo.operatingSystem,
+                            systemInfo.screenResolution,
+                        )
                     )
                 )
             }
@@ -125,6 +125,19 @@ fun AboutDialog(uiState: AboutUiState, onShowLicenses: () -> Unit, onClose: () -
                 modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
             )
         }
+    }
+}
+
+@Composable
+private fun SecondaryText(text: AnnotatedString, style: TextStyle = MaterialTheme.typography.bodySmall) {
+    Text(text = text, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, style = style)
+}
+
+@Composable
+private fun LinkButton(label: StringResource, url: String) {
+    val uriHandler = LocalUriHandler.current
+    TextButton(onClick = { uriHandler.openUri(url) }, shapes = ButtonDefaults.shapes()) {
+        Text(stringResource(label))
     }
 }
 

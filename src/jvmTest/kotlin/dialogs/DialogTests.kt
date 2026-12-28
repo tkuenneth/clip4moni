@@ -100,6 +100,7 @@ import com.thomaskuenneth.clip4moni.generated.resources.decode
 import com.thomaskuenneth.clip4moni.generated.resources.delete
 import com.thomaskuenneth.clip4moni.generated.resources.description
 import com.thomaskuenneth.clip4moni.generated.resources.edit
+import com.thomaskuenneth.clip4moni.generated.resources.email
 import com.thomaskuenneth.clip4moni.generated.resources.invalid_expression
 import com.thomaskuenneth.clip4moni.generated.resources.invalid_replacement
 import com.thomaskuenneth.clip4moni.generated.resources.move_down
@@ -112,6 +113,7 @@ import com.thomaskuenneth.clip4moni.generated.resources.replace_to
 import com.thomaskuenneth.clip4moni.generated.resources.save
 import com.thomaskuenneth.clip4moni.generated.resources.save_failed
 import com.thomaskuenneth.clip4moni.generated.resources.snippets_directory
+import com.thomaskuenneth.clip4moni.generated.resources.source_code
 import de.infix.testBalloon.framework.core.TestCompartment
 import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
@@ -611,7 +613,7 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
 
     test("About shows the version, and its links lead where they say") {
         val license = getString(Res.string.about_license_name)
-        val licenses = getString(Res.string.open_source_licenses)
+        val texts = texts(Res.string.open_source_licenses, Res.string.source_code, Res.string.email)
         val opened = mutableListOf<String>()
         runComposeUiTest {
             show(uriHandler = object : UriHandler {
@@ -625,13 +627,10 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
             onNodeWithText("1.2.3", substring = true).assertIsDisplayed()
             onNodeWithText("21 (Vendor)", substring = true).assertIsDisplayed()
 
-            onNodeWithText(SOURCE_CODE_URL).performScrollTo().performFirstLinkClick()
-            onNodeWithText(MAIL_ADDRESS).performScrollTo().performFirstLinkClick()
-            onNodeWithText("$license for more", substring = true).performScrollTo().performFirstLinkClick()
+            onNodeWithText(license, substring = true).performScrollTo().performFirstLinkClick()
+            texts.forEach { button(it).performScrollTo().performClick() }
 
-            button(licenses).performScrollTo().performClick()
-
-            assertEquals(listOf(SOURCE_CODE_URL, "mailto:$MAIL_ADDRESS", LICENSE_URL, "licenses"), opened)
+            assertEquals(listOf(LICENSE_URL, "licenses", SOURCE_CODE_URL, "mailto:$MAIL_ADDRESS"), opened)
         }
     }
 }

@@ -21,12 +21,15 @@
 package com.thomaskuenneth.clip4moni.dialogs
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindow
@@ -35,6 +38,7 @@ import androidx.compose.ui.window.rememberDialogState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thomaskuenneth.clip4moni.AppDialog
 import com.thomaskuenneth.clip4moni.Snippet
+import com.thomaskuenneth.clip4moni.data.MailApp
 import com.thomaskuenneth.clip4moni.generated.resources.Res
 import com.thomaskuenneth.clip4moni.generated.resources.about
 import com.thomaskuenneth.clip4moni.generated.resources.edit_entries
@@ -48,6 +52,7 @@ import com.thomaskuenneth.clip4moni.generated.resources.tray_icon
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -137,6 +142,10 @@ private fun AppDialogWindow(title: StringResource, height: Dp, onClose: () -> Un
             (event.type == KeyEventType.KeyDown && event.key == Key.Escape).also { if (it) onClose() }
         },
     ) {
-        Clip4MoniTheme(content = content)
+        val browser = LocalUriHandler.current
+        val mailApp = koinInject<MailApp>()
+        CompositionLocalProvider(LocalUriHandler provides remember(browser, mailApp) { MailUriHandler(browser, mailApp) }) {
+            Clip4MoniTheme(content = content)
+        }
     }
 }
