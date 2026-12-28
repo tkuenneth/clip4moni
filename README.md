@@ -10,3 +10,4 @@ The app is released under the terms of the GNU GENERAL PUBLIC LICENSE Version 2.
 - Run the tests: `./gradlew jvmTest`
 - Regenerate the app and tray icons (macOS, needs Inkscape): `python3 artwork/render_app_icon.py`
 - Regenerate the GitHub social media preview (needs librsvg and ImageMagick): `python3 artwork/render_github_preview.py`
+- Regenerate the DMG background (needs librsvg and ImageMagick): `python3 artwork/render_dmg_background.py`

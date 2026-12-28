@@ -55,6 +55,12 @@ val ArtworkTests by testSuite {
 
                 assertWritesCommittedFiles(directory, "artwork/GitHub social media preview.png")
             }
+
+            test("the disk image script draws the committed background byte for byte") { directory ->
+                runScript("artwork/render_dmg_background.py", directory)
+
+                assertWritesCommittedFiles(directory, "artwork/dmg-background.png")
+            }
         }
     }
 }

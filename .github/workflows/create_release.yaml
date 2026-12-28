@@ -109,12 +109,21 @@ jobs:
             echo "Attach staple"
             xcrun stapler staple $PATH_TO_APP
             echo "Create .dmg"
+            git clone --depth 1 --branch v1.3.0 https://github.com/create-dmg/create-dmg.git tools/create-dmg
             mkdir dmg
             cp -R $PATH_TO_APP dmg
-            cd dmg
-            ln -s /Applications/ Applications
-            cd ..
-            hdiutil create -volname Clip4Moni -srcfolder dmg -ov -format UDZO Clip4Moni.dmg
+            tools/create-dmg/create-dmg \
+              --volname "Clip4Moni" \
+              --volicon artwork/Clip4Moni.icns \
+              --background artwork/dmg-background.png \
+              --window-pos 200 120 \
+              --window-size 800 400 \
+              --icon-size 100 \
+              --icon "Clip4Moni.app" 200 140 \
+              --hide-extension "Clip4Moni.app" \
+              --app-drop-link 600 135 \
+              Clip4Moni.dmg \
+              dmg
             ditto -c -k Clip4Moni.dmg /Users/runner/work/clip4moni/clip4moni/clip4moni_macos.zip
             echo `pwd`
         - name: Upload asset
