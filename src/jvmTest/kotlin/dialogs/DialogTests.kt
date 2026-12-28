@@ -1,22 +1,17 @@
 /*
- * DialogTests.kt
+ * Copyright 2026 Thomas Kuenneth
  *
- * This file is part of Clip4Moni.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * Copyright (C) 2026  Thomas Kuenneth
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
- * Clip4Moni is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public License version 2
- * as published by the Free Software Foundation.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 package com.thomaskuenneth.clip4moni.dialogs
 
@@ -89,6 +84,7 @@ import com.thomaskuenneth.clip4moni.SystemInfo
 import com.thomaskuenneth.clip4moni.data.Settings
 import com.thomaskuenneth.clip4moni.data.SnippetRepository
 import com.thomaskuenneth.clip4moni.generated.resources.Res
+import com.thomaskuenneth.clip4moni.generated.resources.about_license
 import com.thomaskuenneth.clip4moni.generated.resources.about_license_name
 import com.thomaskuenneth.clip4moni.generated.resources.bring_to_front
 import com.thomaskuenneth.clip4moni.generated.resources.cancel
@@ -612,7 +608,7 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
     }
 
     test("About shows the version, and its links lead where they say") {
-        val license = getString(Res.string.about_license_name)
+        val license = getString(Res.string.about_license, getString(Res.string.about_license_name))
         val texts = texts(Res.string.open_source_licenses, Res.string.source_code, Res.string.email)
         val opened = mutableListOf<String>()
         runComposeUiTest {
@@ -627,7 +623,7 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
             onNodeWithText("1.2.3", substring = true).assertIsDisplayed()
             onNodeWithText("21 (Vendor)", substring = true).assertIsDisplayed()
 
-            onNodeWithText(license, substring = true).performScrollTo().performFirstLinkClick()
+            onNodeWithText(license).performScrollTo().performFirstLinkClick()
             texts.forEach { button(it).performScrollTo().performClick() }
 
             assertEquals(listOf(LICENSE_URL, "licenses", SOURCE_CODE_URL, "mailto:$MAIL_ADDRESS"), opened)

@@ -134,7 +134,7 @@ compose.desktop {
             packageName = "Clip4Moni"
             packageVersion = version.toString()
             description = "Manage text snippets"
-            copyright = "2008 - 2026 Thomas Kuenneth. All rights reserved."
+            copyright = "Copyright 2008 - 2026 Thomas Kuenneth"
             vendor = "Thomas Kuenneth"
             macOS {
                 bundleID = "com.thomaskuenneth.clip4moni"

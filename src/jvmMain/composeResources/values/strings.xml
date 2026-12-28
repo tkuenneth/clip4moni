@@ -31,8 +31,8 @@
     <string name="app_name">Clip4Moni</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_copyright">Copyright © 2008-2026 Thomas Künneth</string>
-    <string name="about_license">Clip4Moni ist freie Software unter der %1$s, Version 2, ohne jede Gewährleistung.</string>
-    <string name="about_license_name">GNU General Public License</string>
+    <string name="about_license">Lizenziert unter der %1$s.</string>
+    <string name="about_license_name">Apache-Lizenz 2.0</string>
     <string name="about_icons">Nutzt Material Symbols-Icons (Apache-Lizenz 2.0).</string>
     <string name="source_code">Quellcode</string>
     <string name="email">E-Mail</string>
