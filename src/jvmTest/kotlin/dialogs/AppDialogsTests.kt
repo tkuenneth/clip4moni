@@ -52,8 +52,10 @@ import java.awt.Window
 import java.awt.event.InputEvent
 import java.awt.event.KeyEvent
 import java.awt.event.MouseEvent
+import java.io.File
 import java.net.URI
 import java.nio.file.Files
+import java.util.Properties
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.prefs.Preferences
 import javax.accessibility.AccessibleContext
@@ -135,6 +137,18 @@ val AppDialogsTests by testSuite(
             awaitWindows(titles[0], titles[2])
             window(titles[2]).click(titles[2])
             awaitWindows(titles[0])
+        }
+    }
+
+    test("About shows the version and build number the app is packaged with") {
+        val about = getString(Res.string.about)
+        val packaged = File("src/jvmMain/resources/version.properties").reader().use { Properties().apply { load(it) } }
+        val version = "${packaged.getProperty("VERSION")} (${packaged.getProperty("BUILD_VERSION")})"
+        windowTest {
+            dialog = AppDialog.About
+            awaitWindows(about)
+
+            waitUntil { version in window(about).texts() }
         }
     }
 

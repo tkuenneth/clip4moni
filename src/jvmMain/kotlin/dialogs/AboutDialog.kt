@@ -42,7 +42,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -56,8 +55,6 @@ import com.thomaskuenneth.clip4moni.generated.resources.about_icons
 import com.thomaskuenneth.clip4moni.generated.resources.about_license
 import com.thomaskuenneth.clip4moni.generated.resources.about_license_name
 import com.thomaskuenneth.clip4moni.generated.resources.about_system
-import com.thomaskuenneth.clip4moni.generated.resources.about_version
-import com.thomaskuenneth.clip4moni.generated.resources.app_name
 import com.thomaskuenneth.clip4moni.generated.resources.close
 import com.thomaskuenneth.clip4moni.generated.resources.email
 import com.thomaskuenneth.clip4moni.generated.resources.open_source_licenses
@@ -87,11 +84,7 @@ fun AboutDialog(uiState: AboutUiState, onShowLicenses: () -> Unit, onClose: () -
                     contentDescription = null,
                     modifier = Modifier.size(72.dp),
                 )
-                Text(text = stringResource(Res.string.app_name), style = MaterialTheme.typography.headlineSmall)
-                SecondaryText(
-                    text = AnnotatedString(stringResource(Res.string.about_version, systemInfo.appVersion)),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                Text("${systemInfo.appVersion} (${systemInfo.appBuildVersion})")
                 SecondaryText(AnnotatedString(stringResource(Res.string.about_copyright)))
                 val license = stringResource(Res.string.about_license_name)
                 SecondaryText(linkTo(stringResource(Res.string.about_license, license), license, LICENSE_URL))
@@ -124,8 +117,13 @@ fun AboutDialog(uiState: AboutUiState, onShowLicenses: () -> Unit, onClose: () -
 }
 
 @Composable
-private fun SecondaryText(text: AnnotatedString, style: TextStyle = MaterialTheme.typography.bodySmall) {
-    Text(text = text, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, style = style)
+private fun SecondaryText(text: AnnotatedString) {
+    Text(
+        text = text,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.bodySmall,
+    )
 }
 
 @Composable
@@ -155,6 +153,7 @@ internal fun AboutPreview() = Clip4MoniTheme(isDark = false) {
         uiState = AboutUiState(
             SystemInfo(
                 appVersion = "1.6.0",
+                appBuildVersion = "2026122801",
                 javaVersion = "21.0.9",
                 javaVendor = "Amazon.com Inc.",
                 operatingSystem = "Mac OS X 27.0",

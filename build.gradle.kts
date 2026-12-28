@@ -21,6 +21,9 @@ if (file.isFile) {
     }
 } else error("${file.absolutePath} not found")
 version = properties.getProperty("VERSION")
+    ?: error("VERSION not found in ${file.absolutePath}")
+val buildVersion = properties.getProperty("BUILD_VERSION")
+    ?: error("BUILD_VERSION not found in ${file.absolutePath}")
 
 repositories {
     google()
@@ -98,15 +101,13 @@ val generateAboutLibrariesConfig = tasks.register<GenerateAboutLibrariesConfig>(
 aboutLibraries {
     collect {
         configPath = generateAboutLibrariesConfig.flatMap { it.config }
+        fetchRemoteLicense = true
+        gitHubApiToken = providers.gradleProperty("github.pat")
     }
     export {
         prettyPrint = true
         outputFile = file("src/jvmMain/composeResources/files/aboutlibraries.json")
     }
-}
-
-tasks.named("copyNonXmlValueResourcesForJvmMain").configure {
-    dependsOn("exportLibraryDefinitions")
 }
 
 tasks.withType<Test>().configureEach {
@@ -138,6 +139,7 @@ compose.desktop {
             vendor = "Thomas Kuenneth"
             macOS {
                 bundleID = "com.thomaskuenneth.clip4moni"
+                packageBuildVersion = buildVersion
                 signing {
                     sign.set(
                         providers.environmentVariable("CI")

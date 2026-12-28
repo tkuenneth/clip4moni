@@ -20,6 +20,7 @@ import java.util.ResourceBundle
 
 data class SystemInfo(
     val appVersion: String,
+    val appBuildVersion: String,
     val javaVersion: String,
     val javaVendor: String,
     val operatingSystem: String,
@@ -29,8 +30,10 @@ data class SystemInfo(
 fun systemInfo(): SystemInfo {
     val toolkit = Toolkit.getDefaultToolkit()
     val screen = toolkit.screenSize
+    val versionBundle = ResourceBundle.getBundle("version")
     return SystemInfo(
-        appVersion = ResourceBundle.getBundle("version").getString("VERSION"),
+        appVersion = versionBundle.getString("VERSION"),
+        appBuildVersion = versionBundle.getString("BUILD_VERSION"),
         javaVersion = System.getProperty("java.version"),
         javaVendor = System.getProperty("java.vendor"),
         operatingSystem = "${System.getProperty("os.name")} ${System.getProperty("os.version")}",

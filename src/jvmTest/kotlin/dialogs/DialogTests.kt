@@ -589,7 +589,7 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
 
     test("the dialogs that only show something are closed with their button") {
         val close = getString(Res.string.close)
-        val about = AboutUiState(SystemInfo("1.2.3", "21", "Vendor", "macOS", "1 \u00d7 1"))
+        val about = AboutUiState(SystemInfo("1.2.3", "2026010101", "21", "Vendor", "macOS", "1 \u00d7 1"))
         val dialogs = listOf<@Composable (() -> Unit) -> Unit>(
             { onClose -> ShowContentsDialog(ShowContentsViewModel("text"), onClose) },
             { onClose -> AboutDialog(about, onShowLicenses = {}, onClose) },
@@ -617,10 +617,10 @@ val DialogTests by testSuite(compartment = { TestCompartment.RealTime }) {
                     opened += uri
                 }
             }) {
-                val uiState = AboutUiState(SystemInfo("1.2.3", "21", "Vendor", "macOS", "1 \u00d7 1"))
+                val uiState = AboutUiState(SystemInfo("1.2.3", "2026010101", "21", "Vendor", "macOS", "1 \u00d7 1"))
                 AboutDialog(uiState, onShowLicenses = { opened += "licenses" }, onClose = {})
             }
-            onNodeWithText("1.2.3", substring = true).assertIsDisplayed()
+            onNodeWithText("1.2.3 (2026010101)").assertIsDisplayed()
             onNodeWithText("21 (Vendor)", substring = true).assertIsDisplayed()
 
             onNodeWithText(license).performScrollTo().performFirstLinkClick()
