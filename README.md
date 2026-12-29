@@ -5,13 +5,18 @@ just choose it from a menu. The corresponding text is put on the system clipboar
 
 The app is released under the Apache License 2.0. You can download native installers for Windows and macOS from the [Releases](https://github.com/tkuenneth/clip4moni/releases/latest) section.
 
-If Windows blocks the installer, open PowerShell and paste this line:
+Some Windows 11 PCs block the installer, because a security feature called Smart App Control is turned on. You can still install Clip4Moni:
 
-```
-irm https://raw.githubusercontent.com/tkuenneth/clip4moni/main/install.ps1 | iex
-```
+1. Install Java 21 or newer, for example from [Adoptium](https://adoptium.net).
+2. Open PowerShell from the Start menu, paste this line and press Enter:
 
-It installs the latest version for your user account and replaces an older one. To remove Clip4Moni again, delete the folder `%LOCALAPPDATA%\Programs\Clip4Moni` and its Start menu entry.
+   ```
+   irm https://raw.githubusercontent.com/tkuenneth/clip4moni/main/install.ps1 | iex
+   ```
+
+3. Start Clip4Moni from the Start menu.
+
+To update Clip4Moni later, paste the line again. To remove it, delete the folder `%LOCALAPPDATA%\Programs\Clip4Moni` and the Start menu entry.
 
 ## Development
 

@@ -6,11 +6,16 @@ layout: home
 
 <p>The app is released under the Apache License 2.0. You can download native installers for <a href="https://github.com/tkuenneth/clip4moni/releases/latest/download/clip4moni_windows.zip">Windows</a> and <a href="https://github.com/tkuenneth/clip4moni/releases/latest/download/clip4moni_macos.zip">macOS</a>.</p>
 
-<p>If Windows blocks the installer, open PowerShell and paste this line:</p>
+<p>Some Windows 11 PCs block the installer, because a security feature called Smart App Control is turned on. You can still install Clip4Moni:</p>
 
-<pre><code>irm https://raw.githubusercontent.com/tkuenneth/clip4moni/main/install.ps1 | iex</code></pre>
+<ol>
+<li>Install Java 21 or newer, for example from <a href="https://adoptium.net">Adoptium</a>.</li>
+<li>Open PowerShell from the Start menu, paste this line and press Enter:
+<pre><code>irm https://raw.githubusercontent.com/tkuenneth/clip4moni/main/install.ps1 | iex</code></pre></li>
+<li>Start Clip4Moni from the Start menu.</li>
+</ol>
 
-<p>It installs the latest version for your user account and replaces an older one. To remove Clip4Moni again, delete the folder <code>%LOCALAPPDATA%\Programs\Clip4Moni</code> and its Start menu entry.</p>
+<p>To update Clip4Moni later, paste the line again. To remove it, delete the folder <code>%LOCALAPPDATA%\Programs\Clip4Moni</code> and the Start menu entry.</p>
 
 <p>Also important:</p>
 
