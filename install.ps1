@@ -78,5 +78,12 @@
     $shortcut.WorkingDirectory = $target
     $shortcut.Save()
 
+    $autostart = Join-Path ([Environment]::GetFolderPath('Startup')) 'Clip4Moni.lnk'
+    if ($shell.Popup('Do you want Clip4Moni to start automatically when you sign in to Windows?', 0, 'Clip4Moni', 4132) -eq 6) {
+        Copy-Item -Path $menu -Destination $autostart -Force
+    } elseif (Test-Path $autostart) {
+        Remove-Item -Path $autostart
+    }
+
     Write-Host "Clip4Moni is installed in $target. You can start it from the Start menu."
 }

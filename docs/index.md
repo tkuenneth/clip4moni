@@ -15,7 +15,7 @@ layout: home
 <li>Start Clip4Moni from the Start menu.</li>
 </ol>
 
-<p>To update Clip4Moni later, paste the line again. To remove it, delete the folder <code>%LOCALAPPDATA%\Programs\Clip4Moni</code> and the Start menu entry.</p>
+<p>To update Clip4Moni later, paste the line again. To remove it, delete the folder <code>%LOCALAPPDATA%\Programs\Clip4Moni</code> and the Start menu entry. If Clip4Moni starts automatically, also press Windows+R, enter <code>shell:startup</code> and delete its entry there.</p>
 
 <p>Also important:</p>
 

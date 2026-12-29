@@ -16,7 +16,7 @@ Some Windows 11 PCs block the installer, because a security feature called Smart
 
 3. Start Clip4Moni from the Start menu.
 
-To update Clip4Moni later, paste the line again. To remove it, delete the folder `%LOCALAPPDATA%\Programs\Clip4Moni` and the Start menu entry.
+To update Clip4Moni later, paste the line again. To remove it, delete the folder `%LOCALAPPDATA%\Programs\Clip4Moni` and the Start menu entry. If Clip4Moni starts automatically, also press Windows+R, enter `shell:startup` and delete its entry there.
 
 ## Development
 
