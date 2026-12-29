@@ -5,6 +5,14 @@ just choose it from a menu. The corresponding text is put on the system clipboar
 
 The app is released under the Apache License 2.0. You can download native installers for Windows and macOS from the [Releases](https://github.com/tkuenneth/clip4moni/releases/latest) section.
 
+If Windows blocks the installer, open PowerShell and paste this line:
+
+```
+irm https://raw.githubusercontent.com/tkuenneth/clip4moni/main/install.ps1 | iex
+```
+
+It installs the latest version for your user account and replaces an older one. To remove Clip4Moni again, delete the folder `%LOCALAPPDATA%\Programs\Clip4Moni` and its Start menu entry.
+
 ## Development
 
 - Run the tests: `./gradlew jvmTest`

@@ -1,7 +1,2 @@
-- All dialogs have a new look and follow the system's light or dark mode
-- Entries can be reordered by drag and drop
-- Bringing windows to the front can be turned on and off again
-- The Look and Feel setting is no longer needed and has been removed
-- The About dialog lists the open source licenses
-- Clip4Moni is now available under the Apache License 2.0
-- Updated libraries and tools
+- On Windows, Clip4Moni can now also be installed by pasting one line into PowerShell (see the README)
+- The app itself has not changed
